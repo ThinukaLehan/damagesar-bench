@@ -3,7 +3,7 @@
 Single tracking list for the project. Tick a box (`- [x]`) when done and add the date.
 **Owner:** **You** = Thinuka · **Claude** = AI assistant (code/docs; logged in `AI_USE_LOG.md`) · **Sup** = Dr. Achala Aponsu.
 **Key dates:** plan freeze **10 Jan 2027** · Gate 1 note **18 Dec 2026** · IPD submission **28 Jan 2027** (aim earlier).
-**Rules:** every change goes through a branch + pull request that you merge (never push to `main`) · all runs in the FYP Google account (`?authuser=1`, check the email) · Drive under `MyDrive/DamageSAR-Bench/` only · no AI co-author lines in commits · no confirmatory labels before 10 Jan.
+**Rules:** every change goes through a branch + pull request that you merge (never push to `main`); Claude pushes the branch and gives the compare link, title and description, and **you** open the PR (from 16 Dec 2026) · all runs in the FYP Google account (`?authuser=1`, check the email) · Drive under `MyDrive/DamageSAR-Bench/` only · no AI co-author lines in commits · no confirmatory labels before 10 Jan.
 
 Last updated: 15 Dec 2026 (section 0 added; older sections unchanged)
 
