@@ -79,3 +79,82 @@ def masked_reader(read_tile: Callable[[str], tuple[np.ndarray, TileGeometry]], b
         return mask_tile(image, building_pixel_mask(g, geom, dilate_m, shift)), geom
 
     return read
+
+
+# ---------------------------------------------------------------- Plan v2, A5: buffer variant and placebo
+
+def variant_name(ring_m: float, variant: str) -> str:
+    """Pooling names of the Plan v2 conditions: ``ring10m_masked3m``, ``ring10m_placebo``, ``outline_placebo``."""
+    if variant == "masked1m":
+        return masked_name(ring_m)
+    if variant == "masked3m":
+        return f"ring{ring_m:g}m_masked3m"
+    if variant == "placebo":
+        return f"ring{ring_m:g}m_placebo"
+    if variant == "placebo_outline":
+        return "outline_placebo"
+    raise ValueError(f"unknown variant {variant!r}")
+
+
+def placebo_seed(tile_id: str) -> int:
+    """The placebo's seed for a tile: the CRC32 of its id (fixed in Plan v2)."""
+    import zlib
+
+    return zlib.crc32(tile_id.encode("utf-8"))
+
+
+def placebo_mask(mask: np.ndarray, protect: np.ndarray, seed: int, n_draws: int = 50) -> tuple[np.ndarray, dict]:
+    """Move the whole ``mask`` by a circular shift so that it covers the same number of pixels away from the
+    buildings: of ``n_draws`` random shifts (row and column shift drawn uniformly, the zero shift excluded), the one
+    whose moved mask overlaps ``protect`` (the buildings and their rings) least is used; ties go to the earliest
+    draw. Returns the moved mask and a report (shift, overlap pixels and share of the mask)."""
+    m = np.asarray(mask, dtype=bool)
+    p = np.asarray(protect, dtype=bool)
+    if m.shape != p.shape:
+        raise ValueError(f"mask {m.shape} and protect {p.shape} differ")
+    h, w = m.shape
+    total = int(m.sum())
+    if total == 0:
+        return m.copy(), {"dy_px": 0, "dx_px": 0, "mask_px": 0, "overlap_px": 0, "overlap_share": 0.0}
+    rng = np.random.default_rng(seed)
+    best = None
+    drawn = 0
+    while drawn < n_draws:
+        dy, dx = int(rng.integers(0, h)), int(rng.integers(0, w))
+        if dy == 0 and dx == 0:
+            continue
+        drawn += 1
+        moved = np.roll(m, (dy, dx), axis=(0, 1))
+        ov = int((moved & p).sum())
+        if best is None or ov < best[0]:
+            best = (ov, dy, dx, moved)
+    ov, dy, dx, moved = best
+    return moved, {"dy_px": dy, "dx_px": dx, "mask_px": total, "overlap_px": ov, "overlap_share": ov / total}
+
+
+def placebo_reader(read_tile: Callable[[str], tuple[np.ndarray, TileGeometry]], buildings: pd.DataFrame,
+                   dilate_m: float = 1.0, shifts: dict[str, tuple[float, float]] | None = None, ring_m: float = 10.0,
+                   n_draws: int = 50, report: dict | None = None,
+                   ) -> Callable[[str], tuple[np.ndarray, TileGeometry]]:
+    """Like ``masked_reader``, but the mask (same pixels as the masked condition) is moved away from the buildings
+    first (``placebo_mask``). The protected zone is every footprint grown by ``ring_m`` (as drawn and, where the
+    tile has a shift, also shifted). ``report`` (a dict) collects each tile's placebo report."""
+    by_tile = {t: g for t, g in buildings.groupby("tile_id", sort=False)}
+
+    def read(tile_id: str) -> tuple[np.ndarray, TileGeometry]:
+        image, geom = read_tile(tile_id)
+        g = by_tile.get(tile_id)
+        if g is None or g.empty:
+            return image, geom
+        shift = (shifts or {}).get(tile_id, (0.0, 0.0))
+        mask = building_pixel_mask(g, geom, dilate_m, shift)
+        protect = building_pixel_mask(g, geom, ring_m, shift)
+        moved, rep = placebo_mask(mask, protect, placebo_seed(tile_id), n_draws)
+        valid = np.asarray(image) > 0
+        rep["mask_valid_px"] = int((mask & valid).sum())
+        rep["placebo_valid_px"] = int((moved & valid).sum())
+        if report is not None:
+            report[tile_id] = rep
+        return mask_tile(image, moved), geom
+
+    return read
