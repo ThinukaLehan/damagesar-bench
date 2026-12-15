@@ -84,13 +84,15 @@ Common rules unless stated otherwise:
 - **Output:** `fold_ledger.csv` with one row per (run, held-out event): run id, regime, held-out event and role,
   training events, buildings, positives, excluded buildings by reason, input-file hashes, weights revisions, git
   commit, date (UTC and Asia/Colombo).
-- **Runs covered:** p02b, p03, p04, p05, p06 (when run), g01, b01, b02, c301, k00, k01 and every Plan v2 run.
+- **Runs covered:** every run folder in Drive with saved held-out scores (p02b, p03, p04, p05, g01, b01, b02, k00,
+  k01) and every Plan v2 run. A folder whose scores are not in the fold-scores format is listed as skipped.
 - **Automated assertions (test suite and notebook):**
   1. the held-out event is never in its probe's training events;
   2. every building appears in exactly one event, and the tile ids of different events are disjoint;
   3. the georeferenced bounds of tiles of different events do not overlap (checked from the tile geotransforms);
   4. the scaler and probe are fitted on training rows only (checked by refitting one fold per run on its
-     training rows and comparing the coefficients, for every run whose features are kept on Drive);
+     training rows and comparing the refitted held-out scores with the saved ones, to within 10⁻³, for p02b,
+     p03, p04 and k02, whose features are kept on Drive);
   5. the image-free features use footprint geometry only (no class field);
   6. in every C3 calculation, no probe that produced a source score was trained on the target event (A2).
 - **Reconciled timeline** in one table: 31 Oct audit; 9 Nov label lock in code; 22 Nov plan deposit and tag;
@@ -103,8 +105,11 @@ Common rules unless stated otherwise:
 - **Rule:** for target *e* and each source event *s* (development events and Marshall, *s* ≠ *e*), the source
   scores of *s* come from a probe trained on the regime's training set without both *e* and *s*. Platt
   calibration (unweighted labels, as in v1) is fitted on the pooled source scores. The target's scores are its
-  ordinary held-out scores (probe trained without *e*). The v1 estimators, abstain rule (TPR − FPR < 0.2 at 0.5,
-  or EM and BBSE apart by more than 50% of the larger) and gate are unchanged.
+  ordinary held-out scores (probe trained without *e*), recomputed from the same features as the source scores;
+  they must equal the saved ones (p03 in the development regime, k02 in the locked regime) to within 10⁻³
+  (identical when the library versions match; a newer solver can move scores slightly). The v1 estimators,
+  abstain rule (TPR − FPR < 0.2 at 0.5, or EM and BBSE apart by more than 50% of the larger) and gate are
+  unchanged.
 - **Features:** the cached development-phase features for the development regime; the k02 features (A6) for
   the locked regime, so the locked part runs after A6.
 - **Runs:**
@@ -175,7 +180,8 @@ Common rules unless stated otherwise:
   - placebo ring − masked ring (the key one: building removal beyond equal-area occlusion);
   - outline − masked ring;
   - masked ring − image-free;
-  - masked 3 m − masked 1 m.
+  - masked 3 m − masked 1 m;
+  - outline − placebo outline (equal-area occlusion away from the building).
 - **Reading, fixed now:** if the masked ring stays close to the unmasked and placebo rings, the context evidence
   is strengthened, but shortcut causation is not proven. If it drops below the placebo, ring tokens carried
   building signal, and the paper says so. Masking removes all buildings of the tile together, not only the
@@ -188,11 +194,11 @@ Common rules unless stated otherwise:
 
 ### A6 Locked regime with saved features: web DINOv3 ViT-L and re-extraction (Dr. Aponso, M3; Task 7a)
 
-- **Notebook k02** (High-RAM runtime). It extracts outline features (and the 10 m ring for the satellite ViT-L)
-  for every labelled event with DINOv3 ViT-L/16 web (`facebook/dinov3-vitl16-pretrain-lvd1689m`, fp32, ImageNet
-  statistics, as in p04), satellite ViT-L, ImageNet ViT-B and DINOv3 ViT-B. Settings are identical to k01, and
-  the features are saved to Drive this time.
-- **Reproduction check, done first:** the re-extracted satellite ViT-L, ImageNet and DINOv3 ViT-B features must
+- **Notebook k02** (High-RAM runtime). It rebuilds the building table (its counts per event and class must equal
+  k01's) and extracts outline features for every labelled event with DINOv3 ViT-L/16 web
+  (`facebook/dinov3-vitl16-pretrain-lvd1689m`, fp32, ImageNet statistics, as in p04), satellite ViT-L, ImageNet
+  ViT-B and DINOv3 ViT-B. Settings are identical to k01, and the features are saved to Drive this time.
+- **Reproduction check, reported before the comparisons:** the re-extracted satellite ViT-L, ImageNet and DINOv3 ViT-B features must
   give per-event AUROCs within 0.005 of k01 on all 11 events. If any is not, the difference is reported and k01's
   numbers stand.
 - **Comparisons on the confirmatory events** (97.5%, decision table, post-lock exploratory):
@@ -222,14 +228,18 @@ Common rules unless stated otherwise:
 - **Reported:**
   - per event, the share of tiles that are clear, the share that beat the null, and the share that do both;
   - the Marshall row explained;
-  - representative overlays for three tiles per event.
+  - overlays for up to three tiles per event, chosen by a fixed rule: the strongest clear tile that beats the
+    null, the weakest clear tile, and the median-gain tile.
 - **Gate 1 null:** g01's random-shift control repeated with **R = 100** draws (`rshift:0` … `rshift:99`), with
   C2 pooling and outline pooling extracted again in the same run. C2's mean gain is compared with the 95th
-  percentile of the 100 null mean gains.
+  percentile of the 100 null mean gains. Each tile is encoded once and its tokens re-used for every pooling. The
+  gate uses AUROC point estimates only, so these bench runs use 200 bootstrap replicates instead of 2,000.
 - **Neither result changes the Gate 1 verdict (not passed) or RQ2** (not run).
-- **Runtime:** both are timed on one event first. If the offset null would exceed 4 CPU hours or the Gate 1 null
-  2 GPU hours, that part is not run. The paper then calls the original comparison a three-reference heuristic,
-  and drops "real offset" and "the outlines already line up".
+- **Runtime:** the offset null is timed on 20 tiles of the largest event first; if the full run would exceed
+  4 CPU hours, it is not run, the paper calls the original comparison a three-reference heuristic, and drops
+  "real offset" and "the outlines already line up". The Gate 1 null runs in 10 groups of draws; the first two
+  are timed, and if the whole run would exceed 8 hours it stops, and the paper drops the percentile wording (with
+  R = 10 the 95th percentile is in effect the largest draw).
 
 ## 5. Order of work
 
@@ -238,17 +248,21 @@ Common rules unless stated otherwise:
    record is corrected to Aponso.
 3. `docs/FREEZE.md` gains a Plan v2 section (date, version DOI, approval), and the merge commit is tagged
    `prereg-v2`.
-4. A1–A8 are implemented and tested, then run. A4 and the parts of A3 that use saved scores come first,
-   because they need no GPU; the locked parts of A2, A3 and A7 follow A6.
+4. The code for A1–A8 (`src/damagesar_bench/planv2/`, notebooks in `notebooks/planv2/`) was written and tested
+   on synthetic data before this deposit; no Plan v2 analysis had been run on real data. Each notebook refuses
+   to start until step 3 is done. They are run in this order: A4 with the saved-score part of A3; the
+   development regime (A2, A3, A7); k02 (A6); the locked regime (A2, A3, A7); A5; the offset null and the Gate 1
+   null (A8); the ledger (A1) last, so that it covers every run.
 5. The release steps R1–R4 follow; then the manuscript is revised.
 
 **Compute estimate** (Tesla T4; from logged timings):
 
-- A6: about 3.5 h on a High-RAM runtime. In k01, satellite ViT-L took 5,306 s and ImageNet and DINOv3 ViT-B about
-  13–14 min each, for 2,400 tiles; web ViT-L is assumed to take about as long as satellite ViT-L.
+- A6: about 3.5–4.5 h on a High-RAM runtime. In k01, satellite ViT-L took 5,306 s and ImageNet and DINOv3 ViT-B
+  about 13–14 min each, for 2,400 tiles; web ViT-L is assumed to take about as long as satellite ViT-L.
 - A5: under 1 h (development and secondary tiles at about 2.9 tiles/s per condition).
-- A8 Gate 1 null: about 1 h.
-- A1–A4 and A7: CPU only.
+- A8 Gate 1 null: several hours, mostly pooling 102 methods and probing 100 settings (stopped above 8 h).
+- A1–A4, A7 and the offset null: CPU only; the locked-regime part of A2 and A7 about 1.5–2.5 h on a High-RAM
+  runtime.
 
 ## 6. Release and reporting (not analyses)
 
