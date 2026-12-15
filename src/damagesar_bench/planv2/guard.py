@@ -87,3 +87,42 @@ def check_plan_v2(repo_root: str | Path, events: EventsConfig, today: date | Non
 
 
 __all__ = ["PlanV2Error", "PlanV2Record", "check_plan_v2", "read_v2_fields", "FreezeError"]
+
+
+# ---------------------------------------------------------------- A6: the encoder, pooling and probe code path
+
+CODE_PATHS = ("src/damagesar_bench/encoders", "src/damagesar_bench/pooling", "src/damagesar_bench/probe")
+# E6 (Plan v2): the only allowed change since the freeze is in the module docstring of probe/logistic.py.
+ALLOWED_CHANGES = {"src/damagesar_bench/probe/logistic.py": (1, 14)}
+
+
+def changed_lines(repo_root: str | Path, base: str, paths=CODE_PATHS) -> dict[str, list[int]]:
+    """Lines changed in ``paths`` between ``base`` and the working tree: {file: [line numbers on either side]}."""
+    out = _git(Path(repo_root), "diff", "-U0", base, "--", *paths)
+    if out.returncode != 0:
+        raise PlanV2Error(f"git diff failed: {out.stderr.strip()}")
+    changed: dict[str, list[int]] = {}
+    current = None
+    for line in out.stdout.splitlines():
+        if line.startswith("+++ "):
+            current = line[6:] if line.startswith("+++ b/") else line[4:]
+        elif line.startswith("--- ") and line[4:] != "/dev/null":
+            current = line[6:] if line.startswith("--- a/") else line[4:]
+        elif line.startswith("@@") and current:
+            m = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
+            a0, an, b0, bn = int(m.group(1)), int(m.group(2) or 1), int(m.group(3)), int(m.group(4) or 1)
+            lines = list(range(a0, a0 + an)) + list(range(b0, b0 + bn))
+            changed.setdefault(current, []).extend(lines or [a0])
+    return changed
+
+
+def assert_code_path_unchanged(repo_root: str | Path, base: str = "prereg-freeze", paths=CODE_PATHS,
+                               allowed: dict[str, tuple[int, int]] = ALLOWED_CHANGES) -> dict[str, list[int]]:
+    """Refuse a run whose encoder, pooling or probe code differs from the frozen commit (other than ``allowed``
+    line ranges, inclusive)."""
+    ch = changed_lines(repo_root, base, paths)
+    bad = {f: ln for f, ln in ch.items()
+           if f not in allowed or any(not (allowed[f][0] <= x <= allowed[f][1]) for x in ln)}
+    if bad:
+        raise PlanV2Error(f"encoder/pooling/probe code changed since {base}: {bad}")
+    return ch

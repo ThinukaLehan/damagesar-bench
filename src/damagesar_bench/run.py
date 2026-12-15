@@ -9,7 +9,7 @@ One run folder holds everything needed to check or rebuild the report:
     run_manifest.json     date, phase, tool version, git commit, seed, settings, SHA-256 of every input
     report.md             human-readable summary (``bench report`` rebuilds it from the files above)
 
-Phase: before the 10 Jan 2027 freeze only development events are held out, so every comparison is
+Phase: before the freeze (22 Nov 2026) only development events are held out, so every comparison is
 **exploratory**. After the freeze, comparisons default to the fixed confirmatory event set, and every
 confirmatory event must be present, so none can drop out silently.
 """
@@ -203,8 +203,8 @@ def write_report(run_dir: str | Path) -> Path:
         f"- Settings: {', '.join(man['settings'])}",
     ]
     if man["phase"] == "development":
-        lines += ["", "> Development phase (before the 10 Jan 2027 freeze): only development events are held out. "
-                  "Every comparison below is **exploratory**; no confirmatory event is used."]
+        lines += ["", "> Development phase: only development events are held out, and probes train on development "
+                  "and secondary events. Every comparison below is **exploratory**; no confirmatory event is used."]
     lines += ["", "## Per-event results (held-out events)", "",
               "| Setting | Event | Role | Buildings | Damaged | AUROC | 95% tile-bootstrap | AP | Note |",
               "|---|---|---|---|---|---|---|---|---|"]

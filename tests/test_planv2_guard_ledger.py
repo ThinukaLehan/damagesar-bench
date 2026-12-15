@@ -117,7 +117,7 @@ def dev_run(tmp_path, events_cfg, before_freeze):
 
 def test_fold_ledger_rows(dev_run):
     _, out = dev_run
-    led = LG.fold_ledger(out, "p00", "development", weights={"enc": "abc"})
+    led = LG.fold_ledger(out, "p00", weights={"enc": "abc"})
     assert set(led["held_out"]) == {"beirut", "hawaii"}
     r = led.set_index("held_out").loc["beirut"]
     assert r["train_events"] == "hawaii+marshall" and r["n_train_events"] == 2 and r["regime"] == "development"
@@ -184,3 +184,55 @@ def test_exclusions_and_timeline():
     tl = LG.timeline(date(2026, 12, 17), "10.5281/zenodo.1")
     assert tl.iloc[-1]["date"] == "2026-12-17" and "prereg-v2" in tl.iloc[-1]["event"]
     assert np.all(tl["date"].str.len() >= 10)
+
+
+def test_fold_ledger_without_manifest_infers_the_regime_and_refuses_other_tables(tmp_path):
+    fs = pd.DataFrame({"event": ["haiti", "beirut"], "tile_id": ["h-1", "b-1"], "instance_id": [1, 1],
+                       "role": ["confirmatory", "development"], "damaged": [True, False], "encoder": ["e", "e"],
+                       "pooling": ["p", "p"], "score": [0.4, 0.6], "train_events": ["beirut", "haiti"]})
+    fs.to_parquet(tmp_path / "fold_scores.parquet", index=False)
+    assert set(LG.fold_ledger(tmp_path, "b01")["regime"]) == {"locked"}
+    fs.drop(columns="train_events").to_parquet(tmp_path / "fold_scores.parquet", index=False)
+    with pytest.raises(LG.LedgerError, match="not a fold-scores table"):
+        LG.fold_ledger(tmp_path, "x")
+
+
+def test_code_path_check(tmp_path):
+    from damagesar_bench.planv2.guard import assert_code_path_unchanged, changed_lines
+    git(tmp_path, "init", "-q")
+    d = tmp_path / "src" / "damagesar_bench" / "probe"
+    d.mkdir(parents=True)
+    (d / "logistic.py").write_text("".join(f"line {i}\n" for i in range(1, 40)))
+    (tmp_path / "src" / "damagesar_bench" / "other.py").write_text("x\n")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-qm", "frozen")
+    git(tmp_path, "tag", "prereg-freeze")
+    assert assert_code_path_unchanged(tmp_path) == {}
+    (tmp_path / "src" / "damagesar_bench" / "other.py").write_text("y\n")          # outside the code path: fine
+    assert assert_code_path_unchanged(tmp_path) == {}
+    txt = (d / "logistic.py").read_text().replace("line 9\n", "line nine\n")      # inside the docstring range
+    (d / "logistic.py").write_text(txt)
+    assert changed_lines(tmp_path, "prereg-freeze") == {"src/damagesar_bench/probe/logistic.py": [9, 9]}
+    assert_code_path_unchanged(tmp_path)
+    (d / "logistic.py").write_text(txt.replace("line 30\n", "line thirty\n"))     # outside: refused
+    with pytest.raises(PlanV2Error, match="changed since"):
+        assert_code_path_unchanged(tmp_path)
+    (tmp_path / "src" / "damagesar_bench" / "pooling").mkdir()
+    (tmp_path / "src" / "damagesar_bench" / "pooling" / "new.py").write_text("z\n")
+    git(tmp_path, "add", "-A")                                                     # a new file is a change too
+    (d / "logistic.py").write_text(txt)
+    with pytest.raises(PlanV2Error, match="pooling/new.py"):
+        assert_code_path_unchanged(tmp_path)
+
+
+def test_code_path_of_this_repository_matches_the_freeze():
+    # The real repository: since prereg-freeze only the E6 docstring line of probe/logistic.py may differ.
+    import subprocess
+    from pathlib import Path
+
+    from damagesar_bench.planv2.guard import assert_code_path_unchanged
+    repo = Path(__file__).resolve().parents[1]
+    tags = subprocess.run(["git", "-C", str(repo), "tag"], capture_output=True, text=True).stdout.split()
+    if "prereg-freeze" not in tags:
+        pytest.skip("prereg-freeze tag not fetched (shallow clone)")
+    assert_code_path_unchanged(repo)

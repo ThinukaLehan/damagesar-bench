@@ -35,11 +35,24 @@ class LedgerError(AssertionError):
 
 # ---------------------------------------------------------------- the ledger
 
-def fold_ledger(run_dir: str | Path, run_id: str, regime: str, *, weights: dict | None = None,
+LEDGER_COLS = ("encoder", "pooling", "event", "role", "damaged", "train_events")
+
+
+def infer_regime(scores: pd.DataFrame) -> str:
+    """'locked' when a confirmatory event is held out, else 'development' (for runs without a manifest)."""
+    return "locked" if (scores["role"] == "confirmatory").any() else "development"
+
+
+def fold_ledger(run_dir: str | Path, run_id: str, regime: str | None = None, *, weights: dict | None = None,
                 note: str = "") -> pd.DataFrame:
+    """Ledger rows of one run folder; ``regime`` from the run manifest's phase, or inferred when missing."""
     d = Path(run_dir)
     scores = pd.read_parquet(d / "fold_scores.parquet")
+    missing = [c for c in LEDGER_COLS if c not in scores.columns]
+    if missing:
+        raise LedgerError(f"{run_id}: not a fold-scores table (missing {missing})")
     man = json.loads((d / "run_manifest.json").read_text()) if (d / "run_manifest.json").exists() else {}
+    regime = regime or man.get("phase") or infer_regime(scores)
     assert_held_out_not_trained(scores)
     rows = []
     for (enc, pool, ev), g in scores.groupby(["encoder", "pooling", "event"], sort=True):
