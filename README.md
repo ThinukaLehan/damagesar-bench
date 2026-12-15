@@ -6,11 +6,12 @@ Building footprints are given; the toolkit classifies each one as damaged or int
 
 Final-year project, 6SENG010C Software Engineering Final Project (2026–27), Thinuka Lehan. The paper based on it is by Thinuka Lehan, Achala Aponso and Maninda Edirisooriya (Informatics Institute of Technology).
 
-## Project state (23 Nov 2026)
+## Project state (15 Dec 2026)
 
 - **Analysis plan frozen on 22 Nov 2026** and deposited on Zenodo: [10.5281/zenodo.24443763](https://doi.org/10.5281/zenodo.24443763); git tag `prereg-freeze` (commit `92fba68`); freeze record in [`docs/FREEZE.md`](docs/FREEZE.md).
 - **Development-phase experiments** (benchmark, controls, five encoders, Gate 1, recalibration, fine-tuned and texture references, confound controls) were run on the development events; every run and its result is recorded in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
 - **Locked confirmatory test (k01)** was run once at the frozen commit on 22 Nov 2026 (UTC). A first run stopped for lack of memory before any result was written; it was rerun unchanged on a High-RAM runtime. Result for RQ1 (satellite-pretrained DINOv3 ViT-L minus ImageNet ViT-B, five confirmatory events): −0.001 AUROC, 97.5% interval [−0.147, +0.145], **inconclusive**. Details: [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) and [`paper/locked_results/`](paper/locked_results/), checked against the frozen decision table by `paper/tools/fill_locked.py`.
+- **Plan v2 (drafted 15 Dec 2026, not yet approved or deposited):** [`docs/preregistration_v2.md`](docs/preregistration_v2.md) amends the frozen plan after two supervisor reviews. It fixes eight post-lock exploratory analyses before they are run and lists six errors found after the freeze. k01 and the RQ1 verdict do not change.
 - **Paper** sources (IEEE JSTARS and IEEE Access versions) are in [`paper/`](paper/).
 
 > **Decision support only.** Not validated for operational rescue decisions.

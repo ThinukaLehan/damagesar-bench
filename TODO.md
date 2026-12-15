@@ -5,9 +5,25 @@ Single tracking list for the project. Tick a box (`- [x]`) when done and add the
 **Key dates:** plan freeze **10 Jan 2027** · Gate 1 note **18 Dec 2026** · IPD submission **28 Jan 2027** (aim earlier).
 **Rules:** every change goes through a branch + pull request that you merge (never push to `main`) · all runs in the FYP Google account (`?authuser=1`, check the email) · Drive under `MyDrive/DamageSAR-Bench/` only · no AI co-author lines in commits · no confirmatory labels before 10 Jan.
 
-Last updated: 14 Nov 2026
+Last updated: 15 Dec 2026 (section 0 added; older sections unchanged)
 
 ---
+
+## 0 · Plan v2 and journal revision (added 15 Dec 2026)
+
+Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan: `docs/preregistration_v2.md` (PR #56).
+
+- [ ] Read Plan v2 and send it to both supervisors for approval — **You**
+- [ ] Approve Plan v2 — **Sup** (Dr. Achala Aponso, Maninda Edirisooriya)
+- [ ] Zenodo: "New version" of record 24443763, upload the Plan v2 PDF, correct "Aponsu" to "Aponso" — **You**
+- [ ] Add the Plan v2 DOI and approval to `docs/FREEZE.md`; merge PR #56; tag `prereg-v2` — **Claude** then **You**
+- [ ] Implement and test A1–A8; notebooks refuse to run without `prereg-v2` — **Claude**
+- [ ] Run A4 and the saved-score parts of A3 (CPU), then k02 (A6, High-RAM T4, ~3.5 h), A5 (p06 + placebo), A2, A7, A8 — **You**
+- [ ] Find the 31 Oct audit notebook (old Google account) so it can be added and tagged `audit-2026-10-31` — **You**
+- [ ] Clean r01 rerun from the `prereg-v2` commit — **You**
+- [ ] GitHub release v1.0.0 → code DOI; results deposit → data DOI (check each event's BRIGHT label licence) — **Claude** + **You**
+- [ ] Revise the manuscript (IEEE Access template, wording fixes, Plan v2 section, bios and photos) — **Claude**
+- [ ] Full paper to both supervisors (target 28 Dec 2026); submit to IEEE Access (target about 4 Jan 2027) — **You**
 
 ## 1 · Right now (blocked on you)
 
