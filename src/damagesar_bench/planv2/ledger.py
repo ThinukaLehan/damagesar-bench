@@ -150,9 +150,11 @@ def tile_overlaps(bounds: pd.DataFrame) -> pd.DataFrame:
 
 
 def assert_refit_matches(features: pd.DataFrame, fold_scores: pd.DataFrame, events: EventsConfig, held_out: str,
-                         *, today: date | None = None, atol: float = 1e-6) -> float:
+                         *, today: date | None = None, atol: float = 1e-3) -> float:
     """Refit the fold of ``held_out`` from its saved training events, on the training rows plus the held-out rows
-    only, and compare with the saved scores. Returns the largest absolute difference."""
+    only, and compare with the saved scores. Returns the largest absolute difference: about 1e-12 with the same
+    library versions; up to ``atol`` is accepted, since a newer solver version can move scores slightly while a
+    probe that had seen other rows would move them by far more."""
     s = features[["encoder", "pooling"]].drop_duplicates()
     if len(s) != 1:
         raise LedgerError("give one (encoder, pooling) setting")

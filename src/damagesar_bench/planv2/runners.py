@@ -63,7 +63,11 @@ def _dedupe_scores(parts: list[pd.DataFrame]) -> pd.DataFrame:
     return s.drop_duplicates(["encoder", "pooling", *KEYS]).reset_index(drop=True)
 
 
-def _check_same_scores(saved: pd.DataFrame, new: pd.DataFrame, what: str, atol: float = 1e-6) -> float:
+REFIT_ATOL = 1e-3   # identical (about 1e-12) with the same library versions; a newer solver can move scores
+                    # slightly, while a leak moves them by far more
+
+
+def _check_same_scores(saved: pd.DataFrame, new: pd.DataFrame, what: str, atol: float = REFIT_ATOL) -> float:
     m = saved.merge(new, on=["encoder", "pooling", *KEYS], suffixes=("_saved", "_new"), validate="one_to_one")
     if len(m) != len(new):
         raise RunnerError(f"{what}: {len(new) - len(m)} recomputed scores have no saved counterpart")

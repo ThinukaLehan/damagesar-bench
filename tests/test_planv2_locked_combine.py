@@ -1,7 +1,6 @@
 """A4 (tables from saved k01 outputs) and A7 (geometry plus encoder), Plan v2."""
 
 import json
-from datetime import date
 
 import numpy as np
 import pandas as pd
