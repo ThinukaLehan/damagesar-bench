@@ -45,8 +45,8 @@ v2_doi: 10.5281/zenodo.25252309
 
 ## Supervisor agreement
 
-- Dr. Achala Aponso and Maninda Edirisooriya approved Plan v2 in a call on 16 Dec 2026, before 00:51
-  (Asia/Colombo), after reading the plan and the response plan to their reviews.
+- Dr. Achala Aponso and Maninda Edirisooriya approved Plan v2 in a call on 16 Dec 2026, after reading the plan
+  (the version deposited on Zenodo) and the response plan to their reviews.
 
 ## Order of events
 
