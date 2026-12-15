@@ -6,7 +6,7 @@ Pre-registered settings (FYP Master §7, C1 step 5):
   event never influences the scaler or the probe);
 * lbfgs solver, up to 5,000 iterations; a probe that does not converge stops the run.
 
-Folds come from ``data.splits.make_folds``: before the 10 Jan 2027 freeze only development
+Folds come from ``data.splits.make_folds``: before the freeze (22 Nov 2026) only development
 events are held out and probes train on development + secondary events (never confirmatory);
 after the freeze every event is held out in turn. Events with ``units: none`` never train.
 Every input and output table is checked with ``contracts``.
