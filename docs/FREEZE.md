@@ -25,3 +25,31 @@ rq1_encoder: dinov3_vitl16_sat
 1. Plan deposited on Zenodo (DOI above), 22 Nov 2026.
 2. This record merged and the merge commit tagged prereg-freeze.
 3. Locked test (k01) run once from a commit that contains the tag.
+
+# Plan v2 record (amendment)
+
+Plan v2 (`docs/preregistration_v2.md`) adds post-lock exploratory analyses; it does not change v1 or the locked test.
+The Plan v2 notebooks (`notebooks/planv2/`) refuse to run unless the fields below and the tag agree
+(`src/damagesar_bench/planv2/guard.py`).
+
+v2_date: 2026-12-16
+v2_tag: prereg-v2
+v2_doi: 10.5281/zenodo.25252309
+
+## Deposit
+
+- Zenodo record: https://zenodo.org/records/25252309 (version 2.0 of the same record as v1, CC BY 4.0, published
+  16 Dec 2026; the concept DOI 10.5281/zenodo.24443762 covers both versions)
+- File: DamageSAR-Bench_preregistration_v2.pdf, 82,420 bytes, md5 d19e5f8d0a9cdcd71ce1d46ec1992a9c
+- The supervisor's surname is spelled Aponso (v1 above spells it Aponsu; corrected in the Zenodo metadata of v2).
+
+## Supervisor agreement
+
+- Dr. Achala Aponso and Maninda Edirisooriya approved Plan v2 in a call on 16 Dec 2026, before 00:51
+  (Asia/Colombo), after reading the plan and the response plan to their reviews.
+
+## Order of events
+
+1. Plan v2 merged into main (PR #57) and deposited on Zenodo (DOI above), 16 Dec 2026.
+2. This record merged and the merge commit tagged prereg-v2.
+3. The Plan v2 code merged; the Plan v2 notebooks run only from commits that contain the tag.
