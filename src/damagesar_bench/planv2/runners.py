@@ -63,18 +63,14 @@ def _dedupe_scores(parts: list[pd.DataFrame]) -> pd.DataFrame:
     return s.drop_duplicates(["encoder", "pooling", *KEYS]).reset_index(drop=True)
 
 
-REFIT_ATOL = 1e-3   # identical (about 1e-12) with the same library versions; a newer solver can move scores
-                    # slightly, while a leak moves them by far more
+def _check_same_scores(saved: pd.DataFrame, new: pd.DataFrame, what: str) -> dict:
+    """Recomputed ordinary scores against saved ones (``ledger.compare_refit``; Plan v2 deviation D1)."""
+    from .ledger import LedgerError, compare_refit
 
-
-def _check_same_scores(saved: pd.DataFrame, new: pd.DataFrame, what: str, atol: float = REFIT_ATOL) -> float:
-    m = saved.merge(new, on=["encoder", "pooling", *KEYS], suffixes=("_saved", "_new"), validate="one_to_one")
-    if len(m) != len(new):
-        raise RunnerError(f"{what}: {len(new) - len(m)} recomputed scores have no saved counterpart")
-    d = float(np.max(np.abs(m["score_saved"] - m["score_new"]))) if len(m) else 0.0
-    if d > atol:
-        raise RunnerError(f"{what}: recomputed ordinary scores differ from the saved ones by {d:.3g}")
-    return d
+    try:
+        return compare_refit(saved, new, what)
+    except LedgerError as ex:
+        raise RunnerError(str(ex)) from None
 
 
 # ---------------------------------------------------------------- A4 + saved-score parts of A3
@@ -174,8 +170,9 @@ def run_regime(feature_files: list[str | Path], events: EventsConfig, out_dir: s
     Development regime: targets = development events, level 95%, event set development; the C3 gate is
     re-evaluated on the first A2 setting. Locked regime: targets = confirmatory events, level 97.5%, event set
     confirmatory. ``saved_fold_scores``: ordinary scores already saved from the same feature files (development:
-    the p03/p04 runs; locked: the k02 run); the recomputed ordinary scores must equal them (a refit check, A1).
-    A setting without saved scores is not checked (``None`` in ``refit_checks``).
+    the p03/p04 runs; locked: the k02 run); the recomputed ordinary scores must reproduce them: same buildings and
+    training events, AUROC within 0.005 per event (a refit check, A1; Plan v2 deviation D1). A setting without
+    saved scores is not checked (``None`` in ``refit_checks``).
     """
     if regime not in ("development", "locked"):
         raise RunnerError("regime is 'development' or 'locked'")

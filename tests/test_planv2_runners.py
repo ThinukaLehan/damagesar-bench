@@ -74,7 +74,7 @@ def test_locked_regime_a2_a3_a7(k01, tmp_path):
                      a7_settings=[(R.SAT, "outline")])
     est = r["nested"]
     assert set(est["event"]) == {"c1", "c2", "c3"} and set(est["encoder"]) == {R.SAT, R.IMN}
-    assert all(v is not None and v < 1e-6 for v in r["refit_checks"].values())   # same features: exact refit
+    assert all(v is not None and v["max_score_diff"] < 1e-6 for v in r["refit_checks"].values())  # exact refit
     fits = pd.read_csv(tmp_path / f"a2_locked_{R.SAT.replace('@', '_')}_outline_nested_fits.csv")
     assert not fits.apply(lambda x: x["target"] in x["train_events"].split("+"), axis=1).any()
     a7 = r["a7"].set_index("label")
@@ -100,7 +100,7 @@ def test_development_regime_keeps_confirmatory_out(tmp_path):
                      saved_fold_scores=[run / "fold_scores.parquet"],
                      a2_settings=[(R.VITB, "outline"), (R.IMN, "outline")], a7_settings=[(R.VITB, "outline")])
     assert set(r["nested"]["event"]) == {"d1", "d2", "d3"}
-    assert r["refit_checks"][f"{R.VITB}/outline"] < 1e-6
+    assert r["refit_checks"][f"{R.VITB}/outline"]["max_score_diff"] < 1e-6
     g = json.loads((out / "a2_development_c3_gate.json").read_text())
     assert g["setting"] == f"{R.VITB}/outline" and g["n_events"] == 3
     fits = pd.read_csv(out / f"a2_development_{R.VITB.replace('@', '_')}_outline_nested_fits.csv")
@@ -117,9 +117,10 @@ def test_refit_check_catches_other_scores(tmp_path):
     run = run_benchmark(files, [ComparisonSpec((R.VITB, "outline"), (R.VITB, "outline"), "x")],
                         R.development_events_config(c), tmp_path / "p", today=TODAY, n_boot=20)
     s = pd.read_parquet(run / "fold_scores.parquet")
-    s["score"] = s["score"] * 0.5
+    i = s.index[s["event"] == s["event"].iloc[0]]
+    s.loc[i, "score"] = np.random.default_rng(1).permutation(s.loc[i, "score"].to_numpy())
     write(s, tmp_path / "bad.parquet")
-    with pytest.raises(R.RunnerError, match="differ"):
+    with pytest.raises(R.RunnerError, match="AUROC differs"):
         R.run_regime(files, c, tmp_path / "o", regime="development", today=TODAY,
                      saved_fold_scores=[tmp_path / "bad.parquet"], a2_settings=[(R.VITB, "outline")])
 

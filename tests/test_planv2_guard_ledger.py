@@ -162,11 +162,29 @@ def test_read_tile_bounds(bright_root):
 def test_refit_matches_the_saved_scores(dev_run, events_cfg, before_freeze):
     feats, out = dev_run
     fs = pd.read_parquet(out / "fold_scores.parquet")
-    assert LG.assert_refit_matches(feats, fs, events_cfg, "beirut", today=before_freeze) < 1e-9
-    leaked = fs.copy()
-    leaked.loc[leaked["event"] == "beirut", "score"] += 0.01
-    with pytest.raises(LG.LedgerError, match="differs"):
-        LG.assert_refit_matches(feats, leaked, events_cfg, "beirut", today=before_freeze)
+    r = LG.assert_refit_matches(feats, fs, events_cfg, "beirut", today=before_freeze)
+    assert r["max_score_diff"] < 1e-9 and r["max_auroc_diff"] < 1e-12
+    # Solver noise (a small monotone shift of the scores): reported, not refused.
+    noisy = fs.copy()
+    noisy.loc[noisy["event"] == "beirut", "score"] = noisy.loc[noisy["event"] == "beirut", "score"] * 0.98
+    assert LG.assert_refit_matches(feats, noisy, events_cfg, "beirut", today=before_freeze)["max_score_diff"] > 1e-3
+    # Different ranking (as if the probe had seen other rows): refused.
+    shuffled = fs.copy()
+    i = shuffled.index[shuffled["event"] == "beirut"]
+    shuffled.loc[i, "score"] = np.random.default_rng(0).permutation(shuffled.loc[i, "score"].to_numpy())
+    with pytest.raises(LG.LedgerError, match="AUROC differs"):
+        LG.assert_refit_matches(feats, shuffled, events_cfg, "beirut", today=before_freeze)
+
+
+def test_compare_refit_training_events_must_match():
+    base = pd.DataFrame({"event": ["a"] * 4, "tile_id": ["t"] * 4, "instance_id": [1, 2, 3, 4],
+                         "damaged": [True, False, True, False], "score": [0.9, 0.1, 0.8, 0.2],
+                         "train_events": ["b+c"] * 4})
+    LG.compare_refit(base, base.copy(), "x")
+    with pytest.raises(LG.LedgerError, match="training events differ"):
+        LG.compare_refit(base, base.assign(train_events="b"), "x")
+    with pytest.raises(LG.LedgerError, match="matched"):
+        LG.compare_refit(base, base.iloc[:3], "x")
 
 
 def test_imagefree_is_label_free(events_cfg, before_freeze):
