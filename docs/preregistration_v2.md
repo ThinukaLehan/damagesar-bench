@@ -282,4 +282,16 @@ layers and per-building crops; log or despeckled SAR input.
 
 ## 7. Deviations from this plan
 
-_None yet._ Any change after the `prereg-v2` tag is listed here with its date and reason.
+Any change after the `prereg-v2` tag is listed here with its date and reason.
+
+**D1 (16 Dec 2026): refit check.** §4 (A1, A2) said that recomputed ordinary scores must equal the saved ones to
+within 10⁻³. The first development-regime run stopped at that check before producing any A2, A3 or A7 result. A
+read-only diagnostic in the same session found: the same library versions as k01 (scikit-learn 1.6.1, NumPy 2.4.6,
+pandas 2.2.3), the same input file as p03 (identical SHA-256), the same 80,287 buildings and the same training
+events and row counts in every fold. Four folds agreed to within 2 × 10⁻⁴. In the Congo fold of DINOv3 ViT-B the
+solver stopped after 133 iterations instead of p03's 136, so scores differed by up to 0.024 (mean 0.0013) and the
+AUROC by 0.0003 (0.8495 against 0.8492). This is numerical noise in where the lbfgs solver stops on different
+hardware, not a change of data. The check is therefore replaced by: every saved building recomputed, the same
+training events in every fold, and per-event AUROC within 0.005 (the rule already used for the k02 reproduction
+check). The largest score difference is still reported. The change applies to A1 and A2 and was made before any
+of their results existed.

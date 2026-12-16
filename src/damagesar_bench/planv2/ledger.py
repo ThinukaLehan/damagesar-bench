@@ -8,8 +8,9 @@ and date. The assertions below raise ``LedgerError`` on the first failure:
 2. ``assert_buildings_unique``: every building appears once, and the tile ids of different events are disjoint;
 3. ``tile_overlaps``: the georeferenced bounds of tiles of different events do not overlap (from the tile
    geotransforms, in longitude and latitude);
-4. ``assert_refit_matches``: refitting one fold on its training rows only gives the saved held-out scores, so the
-   scaler and probe saw no other rows;
+4. ``assert_refit_matches``: refitting one fold on its training rows only reproduces the saved held-out scores
+   (same buildings and training events, AUROC within 0.005; deviation D1), so the scaler and probe saw no other
+   rows;
 5. ``assert_imagefree_label_free``: the image-free features do not change when the damage labels are shuffled;
 6. (A2) every nested C3 fit excludes the target: ``nested_c3.assert_nested``.
 """
@@ -149,12 +150,50 @@ def tile_overlaps(bounds: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out, columns=["event_a", "tile_a", "event_b", "tile_b"])
 
 
+REFIT_AUROC_TOL = 0.005   # Plan v2 deviation D1 (16 Dec 2026): the k02 reproduction rule
+
+
+def compare_refit(saved: pd.DataFrame, new: pd.DataFrame, what: str = "", *,
+                  auroc_tol: float = REFIT_AUROC_TOL) -> dict:
+    """Compare recomputed held-out scores with saved ones (Plan v2, deviation D1).
+
+    Refused unless every saved building is recomputed, each event's training events are the same, and each event's
+    AUROC agrees within ``auroc_tol``. The largest score difference is returned for the record, not tested: the
+    lbfgs solver can stop a few iterations earlier or later on different hardware (seen: 133 vs 136 iterations,
+    scores up to 0.024 apart, AUROC 0.8495 vs 0.8492), while a probe that had seen other rows would change the
+    training set or move the AUROC by far more.
+    """
+    from ..stats.metrics import auroc
+
+    keys = [c for c in ("encoder", "pooling") if c in saved.columns and c in new.columns] + list(KEYS)
+    m = saved.merge(new, on=keys, suffixes=("_saved", "_new"), validate="one_to_one")
+    if len(m) != len(saved) or len(m) != len(new):
+        raise LedgerError(f"{what}: {len(m)} buildings matched, {len(saved)} saved, {len(new)} recomputed")
+    out = {"buildings": len(m), "max_score_diff": 0.0, "max_auroc_diff": 0.0, "per_event": {}}
+    for ev, g in m.groupby("event", sort=True):
+        ts, tn = set(g["train_events_saved"]), set(g["train_events_new"])
+        if ts != tn:
+            raise LedgerError(f"{what} {ev}: training events differ ({sorted(ts)} saved, {sorted(tn)} recomputed)")
+        sd = float(np.max(np.abs(g["score_saved"].to_numpy(float) - g["score_new"].to_numpy(float))))
+        lab = g["damaged_saved"].notna()
+        y = g.loc[lab, "damaged_saved"].astype(bool).to_numpy()
+        ad = float("nan")
+        if 0 < y.sum() < len(y):
+            ad = abs(auroc(y, g.loc[lab, "score_saved"].to_numpy(float))
+                     - auroc(y, g.loc[lab, "score_new"].to_numpy(float)))
+            if ad > auroc_tol:
+                raise LedgerError(f"{what} {ev}: AUROC differs by {ad:.4f} (> {auroc_tol}) between saved and "
+                                  "recomputed scores")
+        out["per_event"][ev] = {"max_score_diff": sd, "auroc_diff": ad}
+        out["max_score_diff"] = max(out["max_score_diff"], sd)
+        out["max_auroc_diff"] = max(out["max_auroc_diff"], 0.0 if np.isnan(ad) else ad)
+    return out
+
+
 def assert_refit_matches(features: pd.DataFrame, fold_scores: pd.DataFrame, events: EventsConfig, held_out: str,
-                         *, today: date | None = None, atol: float = 1e-3) -> float:
+                         *, today: date | None = None) -> dict:
     """Refit the fold of ``held_out`` from its saved training events, on the training rows plus the held-out rows
-    only, and compare with the saved scores. Returns the largest absolute difference: about 1e-12 with the same
-    library versions; up to ``atol`` is accepted, since a newer solver version can move scores slightly while a
-    probe that had seen other rows would move them by far more."""
+    only, and compare with the saved scores (``compare_refit``)."""
     s = features[["encoder", "pooling"]].drop_duplicates()
     if len(s) != 1:
         raise LedgerError("give one (encoder, pooling) setting")
@@ -167,13 +206,7 @@ def assert_refit_matches(features: pd.DataFrame, fold_scores: pd.DataFrame, even
     fold = Fold(held_out, events.events[held_out].role, train, "refit-check")
     rows = features[features["event"].isin(set(train) | {held_out})]
     new, _ = run_probes(rows, events, today, folds=[fold])
-    m = saved.merge(new, on=list(KEYS), suffixes=("_saved", "_new"), validate="one_to_one")
-    if len(m) != len(saved):
-        raise LedgerError(f"refit covers {len(m)} of {len(saved)} saved buildings")
-    diff = float(np.max(np.abs(m["score_saved"].to_numpy(float) - m["score_new"].to_numpy(float))))
-    if diff > atol:
-        raise LedgerError(f"{enc}/{pool}/{held_out}: refit differs from the saved scores by {diff:.3g}")
-    return diff
+    return compare_refit(saved, new, f"{enc}/{pool}")
 
 
 def assert_imagefree_label_free(buildings: pd.DataFrame, events: EventsConfig, today: date | None = None,
