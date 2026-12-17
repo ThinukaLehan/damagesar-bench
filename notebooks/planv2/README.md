@@ -16,6 +16,7 @@ account and use **Run all**.
 | 7 | `a8_gate1_null_r100` | A8 (Gate 1 null) | T4 GPU, High-RAM | several hours (stops above 8 h) |
 | 8 | `a1_fold_ledger` | A1 | CPU | 20–40 min; run last |
 | 9 | `d3_within_event` | D3 (deviation, post-hoc diagnostic) | CPU, High-RAM | 1–2.5 h; after D3 is merged |
+| 10 | `d3a_within_event` | D3a (D3 rerun with balanced tile folds; reported table) | CPU, High-RAM | 1.5–2.5 h; after D3a is merged |
 
 Secrets: `GH_TOKEN` for all; `HF_TOKEN` for the GPU notebooks. Every notebook writes into its own run folder in
 `04_outputs/runs/` and files a copy of itself in `03_notebooks/planv2/`. The code they call is in

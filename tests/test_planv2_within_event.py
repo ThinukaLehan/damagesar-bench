@@ -202,3 +202,92 @@ def test_probe_that_does_not_converge_is_left_out_not_stopped(synthetic, tmp_pat
     ran = t[t["reason"].str.startswith("probe did not converge")]
     assert len(ran) == 6 and not ran["included"].any()               # 5 damaged tasks + 'a' destroyed
     assert any("did not converge" in s for s in r["summary"]["readings"]["left_out"])
+
+
+# ---------------------------------------------------------------- D3a: balanced tile folds, run tag, comparison
+
+def beirut_like(seed=4):
+    """111 tiles; damage in only 13 of them, with very different counts (as in Beirut)."""
+    rng = np.random.default_rng(seed)
+    tiles, y = [], []
+    for k in range(111):
+        n = int(rng.integers(80, 300))
+        n_pos = int(rng.integers(5, 140)) if k < 13 else 0
+        tiles += [f"t{k:03d}"] * n
+        y += [True] * min(n_pos, n) + [False] * (n - min(n_pos, n))
+    return np.array(tiles), np.array(y)
+
+
+def test_balanced_tile_folds_spread_positives_and_negatives():
+    tiles, y = beirut_like()
+    fold = W.balanced_tile_folds(tiles, y)
+    assert set(np.unique(fold)) == set(range(W.N_FOLDS))
+    assert (pd.Series(fold).groupby(tiles).nunique() == 1).all()          # a tile never splits
+    pos_tiles = pd.Series(fold[y]).groupby(tiles[y]).first()
+    assert pos_tiles.value_counts().min() >= 2                            # every fold has damaged tiles
+    mp, mn = W.fold_counts(fold, y)
+    assert mp >= W.MIN_PER_FOLD and mn >= W.MIN_PER_FOLD
+    neg = pd.Series(~y).groupby(fold).sum()
+    assert neg.max() - neg.min() <= 300                                   # within one tile of each other
+
+
+def test_balanced_tile_folds_ignore_row_order_and_need_no_seed():
+    tiles, y = beirut_like(seed=7)
+    fold = W.balanced_tile_folds(tiles, y)
+    perm = np.random.default_rng(3).permutation(len(y))
+    fold2 = W.balanced_tile_folds(tiles[perm], y[perm])
+    a = pd.Series(fold, index=tiles).groupby(level=0).first()
+    b = pd.Series(fold2, index=tiles[perm]).groupby(level=0).first()
+    assert a.sort_index().equals(b.sort_index())
+
+
+def test_unknown_fold_rule_is_refused(synthetic, tmp_path):
+    c, f, cls, held, fp, hp, root = synthetic
+    with pytest.raises(W.WithinEventError, match="unknown fold rule"):
+        W.run_within_event([fp], hp, cls, c, tmp_path, [(ENC, POOL)], repo_root=root, today=TODAY,
+                           fold_rule="random")
+
+
+def test_d3a_needs_its_own_record(synthetic, tmp_path):
+    c, f, cls, held, fp, hp, _ = synthetic
+    with pytest.raises(W.WithinEventError, match="D3a"):
+        W.run_within_event([fp], hp, cls, c, tmp_path, [(ENC, POOL)], repo_root=repo(tmp_path), today=TODAY,
+                           n_boot=20, fold_rule="balanced_tiles")
+
+
+def repo_d3a(tmp_path):
+    root = repo(tmp_path)
+    p = root / "docs" / "preregistration_v2.md"
+    p.write_text(p.read_text() + W.D3A_MARKER + ": rerun with balanced tile folds.**\n", encoding="utf-8")
+    return root
+
+
+def test_d3a_run_reads_the_known_signals_and_is_labelled(synthetic, tmp_path):
+    c, f, cls, held, fp, hp, _ = synthetic
+    r = W.run_within_event([fp], hp, cls, c, tmp_path, [(ENC, POOL)], repo_root=repo_d3a(tmp_path), today=TODAY,
+                           n_boot=200, fold_rule="balanced_tiles")
+    t = r["table"].set_index(["event", "task"]).xs("damaged", level="task")
+    assert t.loc["c", "reading"] == "reversed" and t.loc["e", "reading"] == "no within-event signal"
+    assert (r["table"]["fold_rule"] == "balanced_tiles").all()
+    out = pd.read_csv(tmp_path / "d3a_within_event.csv")
+    assert out["deviation"].str.startswith("D3a").all() and (out["status"] == POST_LOCK).all()
+    assert r["summary"]["fold_rule"] == "balanced_tiles"
+    assert (tmp_path / "d3a_within_event_summary.json").exists()
+    assert not (tmp_path / "d3_within_event.csv").exists()                 # the D3 table is not overwritten
+
+
+def test_compare_runs_counts_changed_readings():
+    key = dict(encoder="e", pooling="outline", task="damaged")
+    d3 = pd.DataFrame([{**key, "event": "a", "included": True, "reading": "reversed", "within_auroc": .9,
+                        "held_auroc": .3},
+                       {**key, "event": "b", "included": False, "reading": np.nan, "within_auroc": np.nan,
+                        "held_auroc": np.nan},
+                       {**key, "event": "c", "included": True, "reading": "unclear", "within_auroc": .8,
+                        "held_auroc": .5}])
+    d3a = d3.copy()
+    d3a.loc[1, ["included", "reading"]] = [True, "reversed"]
+    d3a.loc[2, "reading"] = "transfers"
+    j = W.compare_runs(d3, d3a).set_index("event")
+    assert j.loc["a", "same_reading"] and not j.loc["b", "same_reading"] and not j.loc["c", "same_reading"]
+    with pytest.raises(W.WithinEventError, match="same rows"):
+        W.compare_runs(d3, d3a.iloc[:2])

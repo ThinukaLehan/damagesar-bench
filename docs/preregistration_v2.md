@@ -340,3 +340,27 @@ sits in few tiles (Beirut: 13 of 111 tiles), a probe can partly learn place rath
 kept together. The bootstrap does not refit the folds. Code: `src/damagesar_bench/planv2/within_event.py` (tests
 in `tests/test_planv2_within_event.py`); notebook `notebooks/planv2/d3_within_event.ipynb`, which refuses to run
 unless this paragraph is in the plan.
+
+**D3a (18 Dec 2026): D3 rerun with balanced tile folds.** Recorded here before its run. *What happened.* D3 ran on
+18 Dec 2026 (finished 03:14 Sri Lanka time; run folder `2026-12-17_d3-within-event`, Colab's UTC date; commit
+41144a6): 88 rows, 56 included. Besides the 12 rows left out as expected by the destroyed-count rule (Beirut,
+Haiti, Morocco, destroyed task), 20 rows were left out by the 10-per-fold rule: the damaged task of Beirut (a test
+fold with 0 positives), Congo (3) and Morocco (6), and the destroyed task of Bata (0) and Libya (5), for each of the
+4 encoders. *Correction to D3.* D3 says every event passes the 10-per-fold rule. That was wrong: the check was done
+with scikit-learn 1.9, the run used Colab's 1.6.1, and `StratifiedGroupKFold` assigns tiles to folds differently
+in the two versions. The left-out rows reflect that assignment, not too few damaged buildings (Beirut has 653).
+*What was seen before writing this.* The readings of the 56 included rows; the 32 left-out rows have no result.
+*D3a.* All 88 rows are run again with one change: tiles are assigned to folds by a fixed rule with no random
+numbers and no library (`balanced_tile_folds`): tiles in order of most damaged buildings, each tile with damage to
+the fold with the fewest damaged buildings so far, each tile without damage to the fold with the fewest intact
+buildings so far. Everything else is as in D3 (probe, tasks, 10-per-fold and destroyed-count rules, 95% tile
+bootstrap, the four readings, the caveats). *Fixed now, before the run:* (1) the D3a table is the reported table
+for all 88 rows, whatever it shows; (2) the D3 table stays on record unchanged and is reported beside it in the log
+and an appendix; (3) the number of rows whose inclusion or reading differs between D3 and D3a is reported, as a
+check on how much the fold split matters. *Checked before recording this* (from tile ids and labels only, with the
+D3a rule, which gives the same folds in any library version and row order): on the damaged task every event
+passes (fewest damaged buildings in a test fold: Morocco 11, Haiti 25, Bata 72, Marshall 115, Beirut 127; fewest
+intact: Hawaii 183). The destroyed task was not checked beforehand (it needs each building's class); the rule
+applies in the run. D3a changes no verdict (RQ1, Gate 1, C3, RQ3). Code: `within_event.py`
+(`fold_rule="balanced_tiles"`); notebook `notebooks/planv2/d3a_within_event.ipynb`, which refuses to run unless
+this paragraph is in the plan.
