@@ -22,7 +22,7 @@ Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan
 - [x] Run A1 (fold ledger) last — **You** (17 Dec; all assertions passed)
 - [x] Tell both supervisors about deviation D1 (refit check) and send a short summary of the Plan v2 results — **You** (17 Dec; framing approved)
 - [x] D3 within-event diagnostic: merged (PR #64), supervisors told, run 18 Dec (56 of 88 rows; Beirut left out by the fold check) — **You**
-- [ ] D3a: merge the D3a PR, tell both supervisors in one line, then run `notebooks/planv2/d3a_within_event` (CPU, High-RAM) — **You**
+- [x] D3a: merged (PR #65), supervisors told, run 18 Dec (76 of 88 rows; 54 of 56 readings unchanged from D3) — **You**
 - [x] Find the 31 Oct audit notebook — **You** (17 Dec: it was run by the AI assistant in a browser, not in Colab, so there is no notebook; recorded as Plan v2 D2. The 3 Nov check notebook was found and added to `notebooks/history/`)
 - [x] Clean r01 rerun from the `prereg-v2` commit — **You** (17 Dec; 283 of 283 checks passed)
 - [ ] GitHub release v1.0.0 → code DOI; results deposit → data DOI (check each event's BRIGHT label licence) — **Claude** + **You**
