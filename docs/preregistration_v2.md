@@ -312,3 +312,31 @@ counts"). A slide-figure script from late October drew BRIGHT label outlines on 
 Beirut, a development event); whether it was also run on a confirmatory event is not recorded. It computed no
 counts or metrics. Nothing in v1 §7's three groups (untouched, partly known, shaped a hypothesis) changes. The
 paper describes the audit as above.
+
+**D3 (18 Dec 2026): a within-event diagnostic, post-hoc, not registered.** Recorded here before it was run. After
+the Plan v2 runs, the held-out AUROC was below chance for some events (e.g. Beirut in the locked regime, about
+0.37 for the DINOv3 models; Marshall destroyed-only, 0.32), and this plan has no analysis that says why. D3 asks
+one question: in such an event, is the damage signal in the frozen features *missing*, or *present but pointing
+the other way* from the events the probe trained on? It is a diagnostic chosen after seeing those held-out
+results, so it is reported as post-hoc and changes no verdict (RQ1, Gate 1, C3, RQ3).
+*Method.* For each of the 11 labelled events and the 4 locked encoders (satellite and web DINOv3 ViT-L, DINOv3
+ViT-B, ImageNet ViT-B; outline pooling; the k02 features), the same probe as the benchmark (L2 logistic, C = 1,
+class-balanced, scaler fit on training rows only) is trained on the event's own buildings in 5-fold
+cross-validation with whole tiles kept together (stratified, seed 0). The AUROC of the out-of-fold scores
+(within-event) is set beside the held-out AUROC of the same buildings from the saved k02 scores (probes trained on
+the other ten events). Two tasks: damaged or destroyed vs intact; destroyed vs intact for events with at least
+100 of each (held-out side as A3's destroyed-only AUROC). Both get a 95% tile-cluster bootstrap interval (2,000
+draws).
+*Reading, fixed now.* Reversed: within-event interval above 0.5 and held-out interval below 0.5. Transfers: both
+intervals above 0.5. No within-event signal: within-event interval reaches 0.5 or lies below it. Unclear: within-
+event interval above 0.5 and held-out interval containing 0.5.
+*Inclusion.* An event-task is left out, with its reason, if any test fold has fewer than 10 positive or 10
+negative buildings, or if a probe does not converge.
+*What was looked at before recording this.* Only that the k02 feature files exist and, from tile ids and labels,
+how many damaged buildings and tiles each event has per fold (every event passes the rule above; Morocco is the
+thinnest, about 11 positives per fold). No within-event score had been computed.
+*Caveats.* A within-event score uses the target event's labels, so it is not an unseen-event result. Where damage
+sits in few tiles (Beirut: 13 of 111 tiles), a probe can partly learn place rather than damage even with tiles
+kept together. The bootstrap does not refit the folds. Code: `src/damagesar_bench/planv2/within_event.py` (tests
+in `tests/test_planv2_within_event.py`); notebook `notebooks/planv2/d3_within_event.ipynb`, which refuses to run
+unless this paragraph is in the plan.
