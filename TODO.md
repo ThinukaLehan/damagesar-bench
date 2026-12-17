@@ -1,24 +1,26 @@
 # DamageSAR-Bench · TODO
 
 Single tracking list for the project. Tick a box (`- [x]`) when done and add the date.
-**Owner:** **You** = Thinuka · **Claude** = AI assistant (code/docs; logged in `AI_USE_LOG.md`) · **Sup** = Dr. Achala Aponsu.
+**Owner:** **You** = Thinuka · **Claude** = AI assistant (code/docs; logged in `AI_USE_LOG.md`) · **Sup** = Dr. Achala Aponso, Maninda Edirisooriya.
 **Key dates:** plan freeze **10 Jan 2027** · Gate 1 note **18 Dec 2026** · IPD submission **28 Jan 2027** (aim earlier).
 **Rules:** every change goes through a branch + pull request that you merge (never push to `main`); Claude pushes the branch and gives the compare link, title and description, and **you** open the PR (from 16 Dec 2026) · all runs in the FYP Google account (`?authuser=1`, check the email) · Drive under `MyDrive/DamageSAR-Bench/` only · no AI co-author lines in commits · no confirmatory labels before 10 Jan.
 
-Last updated: 15 Dec 2026 (section 0 added; older sections unchanged)
+Last updated: 17 Dec 2026 (section 0: Plan v2 registered and run; older sections unchanged)
 
 ---
 
 ## 0 · Plan v2 and journal revision (added 15 Dec 2026)
 
-Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan: `docs/preregistration_v2.md` (PR #56).
+Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan: `docs/preregistration_v2.md` (PR #57).
 
-- [ ] Read Plan v2 and send it to both supervisors for approval — **You**
-- [ ] Approve Plan v2 — **Sup** (Dr. Achala Aponso, Maninda Edirisooriya)
-- [ ] Zenodo: "New version" of record 24443763, upload the Plan v2 PDF, correct "Aponsu" to "Aponso" — **You**
-- [ ] Add the Plan v2 DOI and approval to `docs/FREEZE.md`; merge PR #56; tag `prereg-v2` — **Claude** then **You**
-- [ ] Implement and test A1–A8; notebooks refuse to run without `prereg-v2` — **Claude**
-- [ ] Run A4 and the saved-score parts of A3 (CPU), then k02 (A6, High-RAM T4, ~3.5 h), A5 (p06 + placebo), A2, A7, A8 — **You**
+- [x] Read Plan v2 and send it to both supervisors for approval — **You** (16 Dec)
+- [x] Approve Plan v2 — **Sup** (Dr. Achala Aponso, Maninda Edirisooriya; call, 16 Dec)
+- [x] Zenodo: "New version" of record 24443763, upload the Plan v2 PDF, correct "Aponsu" to "Aponso" — **You** (16 Dec; DOI 10.5281/zenodo.25252309)
+- [x] Add the Plan v2 DOI and approval to `docs/FREEZE.md`; merge the plan; tag `prereg-v2` — **Claude** then **You** (16 Dec; PRs #57, #59; tag on 8de6004)
+- [x] Implement and test A1–A8; notebooks refuse to run without `prereg-v2` — **Claude** (16 Dec; PR #58; deviation D1 in PR #60)
+- [x] Run A4 and the saved-score parts of A3 (CPU), then k02 (A6, High-RAM T4, ~3.5 h), A5 (p06 + placebo), A2, A7, A8 — **You** (16–17 Dec; checked, see `EXPERIMENT_LOG.md`)
+- [ ] Run A1 (fold ledger) last — **You**
+- [ ] Tell both supervisors about deviation D1 (refit check) and send a short summary of the Plan v2 results — **You**
 - [ ] Find the 31 Oct audit notebook (old Google account) so it can be added and tagged `audit-2026-10-31` — **You**
 - [ ] Clean r01 rerun from the `prereg-v2` commit — **You**
 - [ ] GitHub release v1.0.0 → code DOI; results deposit → data DOI (check each event's BRIGHT label licence) — **Claude** + **You**
