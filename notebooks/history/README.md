@@ -5,7 +5,7 @@ They are not part of the pipeline and are not maintained.
 
 | File | Date | What it is | Log |
 |---|---|---|---|
-| `2026-11-03_b3_b4_data_check_and_unet_zero_shot.ipynb` | 3 Nov 2026 | The student's own data check in Colab (tile, label and JSON counts; per-event pixel class shares; no-data rule and the 20 excluded tiles; first event splits) and the reproduction of BRIGHT's zero-shot UNet on the five development events (Beirut mIoU 31.63) | `EXPERIMENT_LOG.md` rows b3, b4 |
+| `2026-11-03_b3_b4_data_check_and_unet_zero_shot.ipynb` | 3 Nov 2026 | The author's own data check in Colab (tile, label and JSON counts; per-event pixel class shares; no-data rule and the 20 excluded tiles; first event splits) and the reproduction of BRIGHT's zero-shot UNet on the five development events (Beirut mIoU 31.63) | `EXPERIMENT_LOG.md` rows b3, b4 |
 
 The 31 Oct 2026 audit is not here: it was run by the AI assistant in a browser session and its code was not kept
 (Plan v2, deviation D2).

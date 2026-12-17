@@ -304,7 +304,7 @@ HTTP range requests, TIFF files parsed directly; labels and instance files in fu
 among "dataset audits run by AI tools". The audit was therefore run by the AI assistant in a browser session, not
 in Colab, and its code was not kept as a file. So R2 cannot be done as written: there is no notebook to add and
 the tag `audit-2026-10-31` will not be created. What remains: (i) its outputs, written down on 31 Oct 2026 in the
-project notes (the source of the figures in v1 §7 and the paper); (ii) the student's own check on 3 Nov 2026
+project notes (the source of the figures in v1 §7 and the paper); (ii) the author's own check on 3 Nov 2026
 (B3, B4), which recomputed the class counts from the full data in Colab and reproduced BRIGHT's zero-shot UNet;
 that notebook is now in `notebooks/history/` with its outputs. That notebook also printed per-event pixel class
 shares for the confirmatory events, the same kind of information v1 §7 already discloses ("class and instance
