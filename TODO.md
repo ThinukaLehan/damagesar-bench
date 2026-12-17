@@ -22,7 +22,7 @@ Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan
 - [x] Run A1 (fold ledger) last — **You** (17 Dec; all assertions passed)
 - [ ] Tell both supervisors about deviation D1 (refit check) and send a short summary of the Plan v2 results — **You**
 - [x] Find the 31 Oct audit notebook — **You** (17 Dec: it was run by the AI assistant in a browser, not in Colab, so there is no notebook; recorded as Plan v2 D2. The 3 Nov check notebook was found and added to `notebooks/history/`)
-- [ ] Clean r01 rerun from the `prereg-v2` commit — **You**
+- [x] Clean r01 rerun from the `prereg-v2` commit — **You** (17 Dec; 283 of 283 checks passed)
 - [ ] GitHub release v1.0.0 → code DOI; results deposit → data DOI (check each event's BRIGHT label licence) — **Claude** + **You**
 - [ ] Revise the manuscript (IEEE Access template, wording fixes, Plan v2 section, bios and photos) — **Claude**
 - [ ] Full paper to both supervisors (target 28 Dec 2026); submit to IEEE Access (target about 4 Jan 2027) — **You**
