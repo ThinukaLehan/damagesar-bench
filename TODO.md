@@ -20,7 +20,8 @@ Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan
 - [x] Implement and test A1–A8; notebooks refuse to run without `prereg-v2` — **Claude** (16 Dec; PR #58; deviation D1 in PR #60)
 - [x] Run A4 and the saved-score parts of A3 (CPU), then k02 (A6, High-RAM T4, ~3.5 h), A5 (p06 + placebo), A2, A7, A8 — **You** (16–17 Dec; checked, see `EXPERIMENT_LOG.md`)
 - [x] Run A1 (fold ledger) last — **You** (17 Dec; all assertions passed)
-- [ ] Tell both supervisors about deviation D1 (refit check) and send a short summary of the Plan v2 results — **You**
+- [x] Tell both supervisors about deviation D1 (refit check) and send a short summary of the Plan v2 results — **You** (17 Dec; framing approved)
+- [ ] D3 within-event diagnostic: merge the D3 PR, tell both supervisors in one line, then run `notebooks/planv2/d3_within_event` (CPU, High-RAM) — **You**
 - [x] Find the 31 Oct audit notebook — **You** (17 Dec: it was run by the AI assistant in a browser, not in Colab, so there is no notebook; recorded as Plan v2 D2. The 3 Nov check notebook was found and added to `notebooks/history/`)
 - [x] Clean r01 rerun from the `prereg-v2` commit — **You** (17 Dec; 283 of 283 checks passed)
 - [ ] GitHub release v1.0.0 → code DOI; results deposit → data DOI (check each event's BRIGHT label licence) — **Claude** + **You**
