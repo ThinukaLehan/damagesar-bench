@@ -295,3 +295,20 @@ hardware, not a change of data. The check is therefore replaced by: every saved 
 training events in every fold, and per-event AUROC within 0.005 (the rule already used for the k02 reproduction
 check). The largest score difference is still reported. The change applies to A1 and A2 and was made before any
 of their results existed.
+
+**D2 (17 Dec 2026): record of the 31 Oct 2026 audit (E3, R2).** Plan v1 §7, E3, R2 and the first row of
+`EXPERIMENT_LOG.md` call the 31 Oct audit "a Colab notebook". The records made at the time say otherwise: the
+project note of 31 Oct is headed "computed in-browser from Hugging Face Kullervo/BRIGHT" (zip archives read by
+HTTP range requests, TIFF files parsed directly; labels and instance files in full, SAR on 24 tiles per event),
+`AI_USE_LOG.md` lists it as a script written and run by the AI assistant, and the proposal of 3 Nov 2026 lists it
+among "dataset audits run by AI tools". The audit was therefore run by the AI assistant in a browser session, not
+in Colab, and its code was not kept as a file. So R2 cannot be done as written: there is no notebook to add and
+the tag `audit-2026-10-31` will not be created. What remains: (i) its outputs, written down on 31 Oct 2026 in the
+project notes (the source of the figures in v1 §7 and the paper); (ii) the author's own check on 3 Nov 2026
+(B3, B4), which recomputed the class counts from the full data in Colab and reproduced BRIGHT's zero-shot UNet;
+that notebook is now in `notebooks/history/` with its outputs. That notebook also printed per-event pixel class
+shares for the confirmatory events, the same kind of information v1 §7 already discloses ("class and instance
+counts"). A slide-figure script from late October drew BRIGHT label outlines on one SAR tile (default event
+Beirut, a development event); whether it was also run on a confirmatory event is not recorded. It computed no
+counts or metrics. Nothing in v1 §7's three groups (untouched, partly known, shaped a hypothesis) changes. The
+paper describes the audit as above.

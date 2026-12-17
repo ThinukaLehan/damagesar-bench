@@ -21,7 +21,7 @@ Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan
 - [x] Run A4 and the saved-score parts of A3 (CPU), then k02 (A6, High-RAM T4, ~3.5 h), A5 (p06 + placebo), A2, A7, A8 — **You** (16–17 Dec; checked, see `EXPERIMENT_LOG.md`)
 - [x] Run A1 (fold ledger) last — **You** (17 Dec; all assertions passed)
 - [ ] Tell both supervisors about deviation D1 (refit check) and send a short summary of the Plan v2 results — **You**
-- [ ] Find the 31 Oct audit notebook (old Google account) so it can be added and tagged `audit-2026-10-31` — **You**
+- [x] Find the 31 Oct audit notebook — **You** (17 Dec: it was run by the AI assistant in a browser, not in Colab, so there is no notebook; recorded as Plan v2 D2. The 3 Nov check notebook was found and added to `notebooks/history/`)
 - [ ] Clean r01 rerun from the `prereg-v2` commit — **You**
 - [ ] GitHub release v1.0.0 → code DOI; results deposit → data DOI (check each event's BRIGHT label licence) — **Claude** + **You**
 - [ ] Revise the manuscript (IEEE Access template, wording fixes, Plan v2 section, bios and photos) — **Claude**
@@ -37,7 +37,7 @@ Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan
 - [x] Run **c01_data_validation** — checks 1–4 PASS (14 Nov)
 - [x] Run **p01_building_table** — 244,976 buildings; ADR 0001 round 2 (14 Nov)
 - [x] Copy the 3 Nov files from the old account into `DamageSAR-Bench/01_data/derived/` (14 Nov)
-- [ ] Share the 3 Nov UNet notebook so c05 can be written (checks 9–10) — **You**
+- [x] Share the 3 Nov UNet notebook so c05 can be written (checks 9–10) — **You** (17 Dec; in `notebooks/history/`)
 - [ ] OK to delete the old "Untitled1" scratch notebook in the other account? — **You** decide
 
 - [x] Merge PRs #1–#8 (all in `main`, 13 Nov)
@@ -49,7 +49,7 @@ Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan
 - [x] Per-tile footprint-vs-SAR offset code + c07 notebook (21 Nov) — **Claude**
 - [x] Run **c07_c2_offsets** (CPU) — 22 Nov; results in `docs/c2/feasibility_2026-11-20.md`
 - [ ] Rerun **c06** after the c06-fix PR — **You**
-- [ ] Add the 31 Oct audit notebook to the repo so it can be tagged `audit-2026-10-31` — **You** share it, **Claude** adds it
+- [x] ~~Add the 31 Oct audit notebook to the repo so it can be tagged `audit-2026-10-31`~~ — not possible (Plan v2 D2, 17 Dec 2026)
 
 ## 2 · Supervisor call (briefing: https://claude.ai/artifact/KAf19x9q4LR5S9bHe4jZaT)
 
