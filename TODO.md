@@ -19,7 +19,7 @@ Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan
 - [x] Add the Plan v2 DOI and approval to `docs/FREEZE.md`; merge the plan; tag `prereg-v2` — **Claude** then **You** (16 Dec; PRs #57, #59; tag on 8de6004)
 - [x] Implement and test A1–A8; notebooks refuse to run without `prereg-v2` — **Claude** (16 Dec; PR #58; deviation D1 in PR #60)
 - [x] Run A4 and the saved-score parts of A3 (CPU), then k02 (A6, High-RAM T4, ~3.5 h), A5 (p06 + placebo), A2, A7, A8 — **You** (16–17 Dec; checked, see `EXPERIMENT_LOG.md`)
-- [ ] Run A1 (fold ledger) last — **You**
+- [x] Run A1 (fold ledger) last — **You** (17 Dec; all assertions passed)
 - [ ] Tell both supervisors about deviation D1 (refit check) and send a short summary of the Plan v2 results — **You**
 - [ ] Find the 31 Oct audit notebook (old Google account) so it can be added and tagged `audit-2026-10-31` — **You**
 - [ ] Clean r01 rerun from the `prereg-v2` commit — **You**
