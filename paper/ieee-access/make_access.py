@@ -1,4 +1,6 @@
-"""Generate paper/ieee-access/main.tex (IEEE Access template) from paper/jstars/main.tex (IEEEtran journal).
+"""RETIRED 18 Dec 2026: kept for history only; main() refuses to run.
+
+Generated paper/ieee-access/main.tex (IEEE Access template) from paper/jstars/main.tex (IEEEtran journal).
 
 The JSTARS file is the single source of the text: this script only swaps the front matter (template, author block,
 abstract and keyword environments) and the biography block, so the two versions never drift apart.
@@ -63,6 +65,10 @@ def between(s: str, a: str, b: str) -> str:
 
 
 def main() -> None:
+    raise SystemExit(
+        "make_access.py is retired (18 Dec 2026): paper/ieee-access/main.tex is now the main manuscript and is "
+        "edited directly. Running this script would overwrite it with the superseded JSTARS text."
+    )
     s = SRC.read_text(encoding="utf-8")
     title = between(s, "\\title{", "}\n")
     abstract = between(s, "\\begin{abstract}", "\\end{abstract}")
