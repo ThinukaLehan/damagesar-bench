@@ -251,17 +251,74 @@ The event is the unit of inference, because buildings and tiles within one disas
 \end{equation}
 where $\bar g$ and $s_g$ are the mean and SD of the gains and $t_{1-\alpha/2,n-1}$ is the Student-$t$ quantile ($\alpha=0.025$ for each of the two primary claims, a Bonferroni split, so primary intervals are at 97.5\%; $\alpha=0.05$ for exploratory comparisons on the development events; the locked test applies the frozen 97.5\% level to all of its comparisons, Section~\ref{sec:res-locked}). With lower and upper ends $\ell$ and $u$ of~\eqref{eq:tint} and the smallest worthwhile gain $\delta=0.02$, the verdict is the first that applies of: (i) $\ell>0$ and $\bar g\ge\delta$: a worthwhile gain; (ii) $\ell>0$ and $\bar g<\delta$: a small positive effect, below worthwhile; (iii) $\ell\le0$ and $u<\delta$: not a worthwhile gain; (iv) otherwise: inconclusive.
 
-An exact sign-flip test of the mean gain is reported as supporting evidence only; with five events its smallest attainable two-sided $p$ is $2/32$. With five events, the minimum detectable mean gain at 80\% power is $1.68\,s_g$ at two-sided 5\% and $2.05\,s_g$ at the 2.5\% level used for each primary claim, solved with the noncentral $t$ distribution. Because power depends on $s_g$, a pilot rule fixed in advance how a primary comparison is reported, using the SD of its gains on the development events: at most 0.020, the decision-table verdict leads; above 0.020, the estimate and its interval lead, with the verdict alongside. For RQ1 the development-event gains have $s_g\approx0.10$, so its estimate and interval lead, and only a mean gain of about 0.21 AUROC would be detected reliably: an inconclusive verdict is a likely and reportable outcome.
+The minimum detectable mean gain with five events is large: at 80\% power and the 2.5\% level of a primary claim it is $2.05\,s_g$, about 0.21 AUROC with the SD of the RQ1 gains on the development events ($s_g\approx0.10$), so an inconclusive verdict was a likely and reportable outcome. The sign-flip test, the power calculation, the pilot rule that fixed how RQ1 is reported, and the two supporting RQ1 results are given in Appendix~\ref{app:stats}.
 
-Because five events can confirm only a large gain, the plan adds two pre-registered results to RQ1, labeled supporting; neither changes the verdict. Within each confirmatory event, the paired AUROC difference of the two models on the same buildings is given with a 95\% tile-cluster bootstrap interval, and an event counts for a model when the whole interval lies on its side of zero; the paired DeLong test~\cite{delong1988comparing}, computed with the fast algorithm of~\cite{sun2014fast}, is a side check only, because it treats buildings as independent. Across events, the exact one-sided sign-flip $p$ in the pre-registered direction is reported ($1/32$ if the DINOv3 model is ahead in all five events). The statistics code is tested against hand-worked values, printed tables, scikit-learn and statsmodels.
+Within one event, AUROC intervals come from the tile-cluster bootstrap (Section~\ref{sec:method}), which treats tiles as independent clusters. Each unit is an instance polygon of one tile and is pooled within that tile only; buildings cut by a tile edge are kept as BRIGHT labels them and are not merged across tiles. Neighboring tiles of one event can share scene conditions and damage patterns, so within-event intervals may be too narrow. For this reason no claim rests on them: claims rest on the event-level interval~\eqref{eq:tint}, whose units are separate disasters and whose tiles never overlap between events (Section~\ref{sec:res-audit}).
 
-\subsection{Gates and What Was Seen Before the Freeze}
-Gate~1 (development events only) decides whether image-matched pooling proceeds to RQ2. It passes only if, over the five development events, (i) its mean AUROC gain over outline pooling is at least $+0.02$, (ii) it beats outline pooling on at least four of the five events, and (iii) its mean gain exceeds the 95th percentile of the mean gains of the $K=10$ random-direction shifts of the same size (with ten draws this is effectively their maximum); it is also reported against the dilated and ring controls. Recalibration passes its gate if its relative prevalence error is at most 50\% on at least four of five development events and lower than the training-average baseline's on at least four; an abstention counts as a miss for both.
+\subsection{Gates}
+Gate~1 (development events only) decides whether image-matched pooling proceeds to RQ2. It passes only if, over the five development events, (i) its mean AUROC gain over outline pooling is at least $+0.02$, (ii) it beats outline pooling on at least four of the five events, and (iii) its mean gain exceeds the 95th percentile of the mean gains of the $K=10$ random-direction shifts of the same size (with ten draws this is effectively their maximum; the follow-up plan repeats it with $K=100$). It is also reported against the dilated and ring controls. Recalibration passes its gate if its relative prevalence error is at most 50\% on at least four of five development events and lower than the training-average baseline's on at least four; an abstention counts as a miss for both.
 
-An audit on 31 October 2026 looked at confirmatory events in four limited ways: class and instance counts, footprint-to-SAR offsets, raw-signal AUROC and a building-count AUROC. No encoder features were computed and no setting was chosen from them. The offsets motivated image-matched pooling, which is therefore designed and gated on development events only. This disclosure is part of the registered plan, which was frozen on 22 November 2026 and deposited with a time-stamped DOI~\cite{lehan2026prereg}, so that the record does not rest on a git tag alone. The locked analysis was rehearsed beforehand on the development events standing in for the confirmatory ones, and reproduced the recorded development results.
+\subsection{What Was Seen Before the Freeze}
+An audit on 31 October 2026 looked at confirmatory events in four limited ways: class and instance counts, footprint-to-SAR offsets, raw-signal AUROC and a building-count AUROC. It was run by an AI assistant in a browser session, not as a notebook, and its code was not kept, so it cannot be rerun; its outputs are dated in the project log. A notebook of 3 November, now in the repository, re-ran the tile, label and class counts; it printed per-event pixel class shares of the confirmatory events, the kind of information the audit had already seen. No encoder features were computed in the audit and no setting was chosen from it. Its results fall into three groups, unchanged since the plan was frozen: untouched (every encoder, probe, recalibration and neighborhood-control result); partly known (the building-count control, which the audit's count AUROC resembles); and hypothesis-shaping (the offsets, which motivated image-matched pooling, designed and gated on development events only).
+
+\subsection{Freeze, Locked Run and Training Regimes}
+The analysis plan was frozen on 22 November 2026 and deposited with a time-stamped DOI~\cite{lehan2026prereg}, so that the record does not rest on a git tag alone. The locked analysis was rehearsed beforehand on the development events standing in for the confirmatory ones and reproduced the recorded development results. The locked test was then run once from the frozen commit on 22--23 November. Its first attempt ran out of memory before writing any result and was rerun unchanged on a larger runtime (erratum E4).
+
+Results come from two training regimes, which are never mixed in one comparison. In the \emph{development regime} each development event is held out and the probe is trained on the other development events and Marshall; every design choice was made in this regime. In the \emph{locked regime} each of the 11 labeled events is held out and the probe is trained on the other ten, as in the locked test. Every result names its regime.
+
+\subsection{Follow-Up Plan}
+Two supervisor reviews of the first manuscript asked for further analyses and found one error in a registered method. Because the locked test had opened the confirmatory labels, no new analysis on them can be confirmatory. A second plan (Plan~v2) was therefore registered on 16 December 2026, before any of its analyses ran, as a new version of the same deposit (DOI 10.5281/zenodo.25252309, git tag \texttt{prereg-v2}), and approved by both supervisors. It states what was known when it was written, including the locked result and the locked-regime RQ1 differences on the six non-confirmatory events, which were seen while checking the locked outputs. It leaves the locked test and the RQ1 verdict unchanged, labels every result \emph{post-lock exploratory}, and fixes each analysis, with a fallback wording if it cannot be run. Table~\ref{tab:errata} lists the errors it corrects and the deviations recorded since; Table~\ref{tab:analyses} lists its analyses.
+
+\begin{table}[t]
+\centering
+\caption{Errata found after the freeze (E) and deviations from the follow-up plan (D), each with its effect and handling.}
+\label{tab:errata}
+\footnotesize
+\begin{tabular}{@{}lL{3.3cm}L{3.6cm}@{}}
+\toprule
+Id & What & Effect and handling \\
+\midrule
+E1 & Recalibration source scores not nested: the target's labels reached the calibration indirectly & Affected the recalibration gate and RQ3; no claim rested on them. Nested version run (A2) \\
+E2 & One-notebook reproduction not rerun after later runs were added & Later numbers checked only by their own runs. Clean rerun from the plan's tag (R1) \\
+E3 & Audit notebook of 31 October never added; its tag does not exist & Disclosure not checkable against code; see D2 \\
+E4 & First locked run ran out of memory before any result & None; rerun unchanged on 51~GB \\
+E5 & Author and supervisor names spelled inconsistently & None; corrected \\
+E6 & Old freeze date in docstrings and one report sentence & Wording only; fixed \\
+\midrule
+D1 & Refit check: recomputed scores within $10^{-3}$ replaced by same rows, same training events and AUROC within 0.005 & Solver stopping noise moved scores by up to 0.024 but AUROC by at most 0.0006; changed before any result \\
+D2 & Audit record corrected: run by an AI assistant in a browser, code not kept & The audit cannot be rerun (R2); the 3 November notebook added \\
+D3 & Within-event diagnostic for events scored below chance & Post-hoc; recorded before it ran; changes no verdict \\
+D3a & D3 rerun with balanced tile folds & D3's fold check used another library version, so 20 rows were left out; D3a's table is reported, D3's kept on record \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Analyses of the follow-up plan, all post-lock exploratory.}
+\label{tab:analyses}
+\footnotesize
+\begin{tabular}{@{}lL{6.9cm}@{}}
+\toprule
+Id & What it tests \\
+\midrule
+A1 & Fold and provenance ledger: no held-out event in its training data, no shared tiles, refits within D1 \\
+A2 & Nested label-free recalibration (corrects E1), both regimes \\
+A3 & Decision metrics from saved scores (top-10\% precision, Brier score) and destroyed-only AUROC \\
+A4 & Locked RQ1 tables: leave-one-event-out, random effects, all 11 events \\
+A5 & Masked-building control with a placebo mask \\
+A6 & Locked features re-extracted; web DINOv3 ViT-L on the locked events \\
+A7 & Geometry plus encoder, both regimes \\
+A8 & Offsets against a 99-tile null; Gate~1 against $K=100$ shifts \\
+R1 & Clean reproduction of every development number from the plan's tag \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The record in order: the audit (31 October 2026); the confirmatory labels locked in code (9 November); the plan frozen and deposited (22 November); the locked test (22--23 November); Plan~v2 registered (16 December); its analyses and the clean reproduction (16--17 December); and the within-event diagnostic D3/D3a (18 December).
 
 \subsection{Implementation and Compute}
-The toolkit is written in Python (PyTorch 2.14, Transformers 5.22, scikit-learn 1.6, rasterio 1.5) and has more than 230 unit tests. All runs used one NVIDIA T4 graphics processing unit (GPU) on Google Colab, with 12.7~GB of system memory except the locked test, which needed 51~GB (Section~\ref{sec:res-locked}). DINOv3 ViT-B/16 encodes a 1024-pixel tile in half precision at about 10.5 tiles/s with 0.36~GB of GPU memory; with file reading and pooling, the 1,026 development and Marshall tiles took 501--506~s for DINOv3 (two separate runs) and 783~s for the ImageNet ViT-B at native resolution, and 738~s for DINOv3 at 0.3~m. In single precision, each DINOv3 ViT-L took about 2,075~s (0.49 tiles/s).
+The toolkit is written in Python and has 368 unit tests. All runs used Google Colab: one NVIDIA T4 graphics processing unit (GPU) for feature extraction and fine-tuning, and CPU runtimes for probes and statistics. The clean reproduction used Python 3.13, PyTorch 2.14, Transformers 5.24, scikit-learn 1.6, NumPy 2.4 and pandas 2.2; each run records its versions. The project used about 32 GPU-hours in all, the largest being the locked test (2.7~h for its completed run), the locked re-extraction with the web ViT-L (4.5~h), the Gate~1 null with 100 shifts (6.1~h) and the clean reproduction (4.3~h); runtimes had 12.7~GB of system memory, except the locked runs and the larger later runs, which used 51~GB. DINOv3 ViT-B/16 encodes a 1024-pixel tile in half precision at about 10.5 tiles/s with 0.36~GB of GPU memory; with file reading and pooling, the 1,026 development and Marshall tiles took 501--506~s for DINOv3 (two separate runs) and 783~s for the ImageNet ViT-B at native resolution, and 738~s for DINOv3 at 0.3~m. In single precision, each DINOv3 ViT-L took about 2,075~s (0.49 tiles/s).
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{Results}
@@ -630,6 +687,13 @@ BRIGHT is openly available~\cite{chen2025bright,chen2026brightzenodo}.
 The analysis plan, frozen on 22 November 2026 before any confirmatory label was used, is archived on Zenodo~\cite{lehan2026prereg}. The DamageSAR-Bench code, tests, configuration, notebooks and experiment log are developed at \url{https://github.com/ThinukaLehan/damagesar-bench} under the MIT license; the release used for this paper will be archived on Zenodo at submission~\cite{lehan2026code}. The per-building scores, per-event metrics and comparison tables behind every number in the paper will be archived on Zenodo~\cite{lehan2026data} under the CC BY-NC 4.0 license, because they contain BRIGHT's building labels, which carry that license; no imagery is redistributed.
 
  To reproduce the paper, run \path{notebooks/reproduce/r01_reproduce_paper.ipynb} in a fresh Colab session with a T4 GPU (about 4.5--5 hours). It downloads BRIGHT and the instance labels from their original sources, rebuilds the building table, features, offsets, benchmark, controls, the five encoders, Gate~1, the texture reference and the confound controls, and compares every development-phase count, AUROC, offset and event-level comparison in the paper, except those of the fine-tuned reference, with \path{paper/expected_values.yaml}: counts exactly, AUROC within $\pm0.005$ because GPU features are not bit-exact between runs. The repository holds code only; the data are never redistributed. Steps and tolerances are in \path{docs/REPRODUCE.md}. The locked-test numbers come from the run folder of the locked notebook (\path{notebooks/locked/k01_locked_confirmatory_test.ipynb}), and \path{paper/tools/fill_locked.py} re-derives the RQ1 interval and verdict from it before they enter the paper (\path{paper/locked_results/}).
+
+\appendices
+\section{Statistical Details}
+\label{app:stats}
+An exact sign-flip test of the mean gain is reported as supporting evidence only; with five events its smallest attainable two-sided $p$ is $2/32$. With five events, the minimum detectable mean gain at 80\% power is $1.68\,s_g$ at two-sided 5\% and $2.05\,s_g$ at the 2.5\% level used for each primary claim, solved with the noncentral $t$ distribution. Because power depends on $s_g$, a pilot rule fixed in advance how a primary comparison is reported, using the SD of its gains on the development events: at most 0.020, the decision-table verdict leads; above 0.020, the estimate and its interval lead, with the verdict alongside. For RQ1 the development-event gains have $s_g\approx0.10$, so its estimate and interval lead, and only a mean gain of about 0.21 AUROC would be detected reliably: an inconclusive verdict is a likely and reportable outcome.
+
+Because five events can confirm only a large gain, the plan adds two pre-registered results to RQ1, labeled supporting; neither changes the verdict. Within each confirmatory event, the paired AUROC difference of the two models on the same buildings is given with a 95\% tile-cluster bootstrap interval, and an event counts for a model when the whole interval lies on its side of zero; the paired DeLong test~\cite{delong1988comparing}, computed with the fast algorithm of~\cite{sun2014fast}, is a side check only, because it treats buildings as independent. Across events, the exact one-sided sign-flip $p$ in the pre-registered direction is reported ($1/32$ if the DINOv3 model is ahead in all five events). The statistics code is tested against hand-worked values, printed tables, scikit-learn and statsmodels.
 
 \section*{Acknowledgment}
 This work uses the DINOv3 models and weights released by Meta (DINO Materials, DINOv3 License). An AI assistant (Claude, Anthropic) was used throughout the project: to help write and test the code, to draft and edit the text of every section, and to check references against their sources. The authors designed the study, ran all experiments, checked every number against the experiment log and take full responsibility for the content. This research received no specific grant from any funding agency. The authors declare no competing interests. The study uses only public satellite images and building outlines and involves no human participants or personal data.
