@@ -404,10 +404,10 @@ Three things that the development phase could not separate explain this. Five ev
 \toprule
 Comparison & Development & Locked \\
 \midrule
-Satellite ViT-L $-$ ImageNet ViT-B & $+0.102$ [$-0.024$, $+0.227$] & $-0.001$ [$-0.147$, $+0.145$] \\
-Satellite $-$ web ViT-L & $+0.117$ [$-0.033$, $+0.266$] & $-0.057$ [$-0.144$, $+0.029$] \\
-DINOv3 ViT-B $-$ ImageNet & $-0.043$ [$-0.246$, $+0.159$] & $-0.048$ [$-0.275$, $+0.179$] \\
-Satellite + geometry $-$ geometry & $+0.335$ [$+0.105$, $+0.565$] & $+0.069$ [$-0.150$, $+0.288$] \\
+Satellite ViT-L $-$ ImageNet ViT-B & \shortstack{$+0.102$\\{\scriptsize[$-0.024$, $+0.227$]}} & \shortstack{$-0.001$\\{\scriptsize[$-0.147$, $+0.145$]}} \\[2pt]
+Satellite $-$ web ViT-L & \shortstack{$+0.117$\\{\scriptsize[$-0.033$, $+0.266$]}} & \shortstack{$-0.057$\\{\scriptsize[$-0.144$, $+0.029$]}} \\[2pt]
+DINOv3 ViT-B $-$ ImageNet ViT-B & \shortstack{$-0.043$\\{\scriptsize[$-0.246$, $+0.159$]}} & \shortstack{$-0.048$\\{\scriptsize[$-0.275$, $+0.179$]}} \\[2pt]
+Satellite + geometry $-$ geometry & \shortstack{$+0.335$\\{\scriptsize[$+0.105$, $+0.565$]}} & \shortstack{$+0.069$\\{\scriptsize[$-0.150$, $+0.288$]}} \\[2pt]
 \midrule
 Mean AUROC: satellite ViT-L & 0.765 & 0.575 \\
 \phantom{Mean AUROC:} ImageNet ViT-B & 0.663 & 0.576 \\
@@ -545,6 +545,7 @@ The analysis plan, frozen on 22 November 2026 before any confirmatory label was 
 
  To reproduce the paper, run \path{notebooks/reproduce/r01_reproduce_paper.ipynb} in a fresh Colab session with a T4 GPU (about 4.5 hours). It downloads BRIGHT and the instance labels from their original sources, rebuilds the building table, features, offsets, benchmark, controls, the five encoders, Gate~1, the texture reference and the confound controls, and compares every development-phase count, AUROC, offset and event-level comparison in the paper, except those of the fine-tuned reference, with \path{paper/expected_values.yaml}: counts exactly, AUROC within $\pm0.005$ because GPU features are not bit-exact between runs. The repository holds code only; the data are never redistributed. Steps and tolerances are in \path{docs/REPRODUCE.md}. The locked-test numbers come from the run folder of the locked notebook (\path{notebooks/locked/k01_locked_confirmatory_test.ipynb}), and \path{paper/tools/fill_locked.py} re-derives the RQ1 interval and verdict from it before they enter the paper (\path{paper/locked_results/}). The follow-up analyses run from notebooks in \path{notebooks/planv2/}, each refusing to start unless its commit contains the tag \texttt{prereg-v2}; their run folders, the fold ledger and \path{EXPERIMENT_LOG.md} give the source of every post-lock number.
 
+\onecolumn
 \appendices
 % Let appendix tables share pages instead of each taking a sparse float page.
 \setcounter{topnumber}{4}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{6}\setcounter{dbltopnumber}{3}
@@ -596,6 +597,8 @@ Because five events can confirm only a large gain, the plan adds two pre-registe
 
 \section{Within-Event Diagnostic, All Rows}
 \label{app:d3}
+Table~\ref{tab:d3} gives every row of the within-event diagnostic summarized in Section~\ref{sec:res-d3}.
+
 
 
 \section{Supplementary Tables}
@@ -682,7 +685,7 @@ Web, single precision: ViT-L vs.\ ViT-B & $+0.025$ & [$-0.045$, $+0.094$] & 0.05
 \caption{Event-level comparisons with controls and the ImageNet baseline (5 events, 95\% t-interval; $p$: exact sign-flip test, smallest attainable 0.0625).}
 \label{tab:cmp2}
 \footnotesize
-\resizebox{\columnwidth}{!}{%
+\resizebox{0.62\textwidth}{!}{%
 \begin{tabular}{@{}lrcrrl@{}}
 \toprule
 Comparison & Gain & 95\% interval & SD & $p$ & Verdict \\
@@ -763,8 +766,9 @@ ImageNet & Libya & 0.350 & 0.145 & 0.000 & 0.000 & 0.246 & estimate 0.000 \\
 \end{tabular}
 \end{table}
 
-% Print every appendix table before the back matter, so none floats into the references or biographies.
+% Print every appendix table before the back matter, then return to two columns.
 \clearpage
+\twocolumn
 \section*{Acknowledgment}
 This work uses the DINOv3 models and weights released by Meta (DINO Materials, DINOv3 License). An AI assistant (Claude, Anthropic) was used throughout the project: to help write and test the code, to draft and edit the text of every section, and to check references against their sources. It also ran the limited audit of 31 October 2026 in a browser session (Section~\ref{sec:setup}). Every use is recorded in \path{AI_USE_LOG.md} in the repository. The authors designed the study, ran all other experiments, checked every number against the experiment log and take full responsibility for the content. This research received no specific grant from any funding agency. The authors declare no competing interests. The study uses only public satellite images and building outlines and involves no human participants or personal data.
 
