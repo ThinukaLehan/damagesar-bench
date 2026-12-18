@@ -298,28 +298,6 @@ D3a & D3 rerun with balanced tile folds & D3's fold check used another library v
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
-\centering
-\caption{Analyses of the follow-up plan, all post-lock exploratory.}
-\label{tab:analyses}
-\footnotesize
-\begin{tabular}{@{}lL{6.9cm}@{}}
-\toprule
-Id & What it tests \\
-\midrule
-A1 & Fold and provenance ledger: no held-out event in its training data, no shared tiles, refits within D1 \\
-A2 & Nested label-free recalibration (corrects E1), both regimes \\
-A3 & Decision metrics from saved scores (top-10\% precision, Brier score) and destroyed-only AUROC \\
-A4 & Locked RQ1 tables: leave-one-event-out, random effects, all 11 events \\
-A5 & Masked-building control with a placebo mask \\
-A6 & Locked features re-extracted; web DINOv3 ViT-L on the locked events \\
-A7 & Geometry plus encoder, both regimes \\
-A8 & Offsets against a 99-tile null; Gate~1 against $K=100$ shifts \\
-R1 & Clean reproduction of every development number from the plan's tag \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 The record in order: the audit (31 October 2026); the confirmatory labels locked in code (9 November); the plan frozen and deposited (22 November); the locked test (22--23 November); Plan~v2 registered (16 December); its analyses and the clean reproduction (16--17 December); and the within-event diagnostic D3/D3a (18 December).
 
 \subsection{Implementation and Compute}
@@ -339,30 +317,6 @@ For the locked events, the follow-up plan re-extracted the features of the locke
 \subsection{Buildings Are Small Relative to Encoder Tokens}
 \label{sec:res-size}
 Table~\ref{tab:tokens} gives, for each labeled event, the share of buildings that cover fewer than four ViT/16 tokens. At native resolution more than a quarter of buildings in every event do, and in Congo, Marshall, Haiti, Noto and Bata more than 80\%. Resampling to 0.3~m cuts the share by 1.6--4$\times$ for the coarser events, but in Congo and La Palma 70--92\% of buildings stay under four tokens: a building's vector is mostly its surroundings. This limits what any footprint-pooling method can do there and raises the risk of a neighborhood shortcut~\cite{geirhos2020shortcut}.
-\begin{table}[t]
-\centering
-\caption{Share of kept buildings covering fewer than four ViT/16 tokens (\%). Geometry only; no labels are used.}
-\label{tab:tokens}
-\footnotesize
-\begin{tabular}{@{}llrr@{}}
-\toprule
-Event & Role & Native & At 0.3~m \\
-\midrule
-Beirut & development & 41.9 & 13.3 \\
-Congo & development & 95.5 & 91.8 \\
-Hawaii & development & 32.4 & 24.5 \\
-La Palma & development & 69.8 & 69.8 \\
-Libya & development & 28.4 & 20.4 \\
-Marshall & secondary & 91.4 & 22.6 \\
-Bata & confirmatory & 84.0 & 30.7 \\
-Haiti & confirmatory & 88.8 & 53.9 \\
-Morocco & confirmatory & 33.2 & 32.1 \\
-Noto & confirmatory & 90.6 & 51.4 \\
-T\"urkiye & confirmatory & 26.0 & 22.4 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \subsection{Development Results}
 \label{sec:res-encoders}
 \label{sec:res-dev}
@@ -392,35 +346,6 @@ DINOv3 ViT-L (satellite) & \textbf{0.742} [0.650, 0.838] & 0.827 [0.681, 0.880] 
 ViT-B fine-tuned (32~m crop) & 0.512 [0.432, 0.602] & \textbf{0.914} [0.840, 0.932] & 0.592 [0.534, 0.637] & 0.792 [0.766, 0.815] & 0.446 [0.383, 0.515] & 0.651 \\
 Texture + forest (footprint) & 0.474 [0.444, 0.509] & 0.545 [0.459, 0.581] & 0.696 [0.642, 0.750] & 0.765 [0.748, 0.782] & 0.510 [0.458, 0.563] & 0.598 \\
 Texture + forest (+ 32~m) & 0.459 [0.422, 0.496] & 0.633 [0.497, 0.693] & 0.692 [0.626, 0.760] & 0.687 [0.656, 0.715] & 0.449 [0.386, 0.516] & 0.584 \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\begin{table*}[t]
-\centering
-\caption{Event-level comparisons of encoders and references (5 events, 95\% t-interval; SD: of the per-event gains; $p$: exact sign-flip test, smallest attainable 0.0625).}
-\label{tab:cmp3}
-\footnotesize
-\begin{tabular}{@{}lrcrrl@{}}
-\toprule
-Comparison & Gain & 95\% interval & SD & $p$ & Verdict \\
-\midrule
-Satellite ViT-L vs.\ ImageNet ViT-B (RQ1 pair) & $+0.102$ & [$-0.024$, $+0.227$] & 0.101 & 0.06 & Inconclusive \\
-DINOv3 ViT-L: satellite vs.\ web & $+0.117$ & [$-0.033$, $+0.266$] & 0.120 & 0.19 & Inconclusive \\
-DINOv3 (web): ViT-L vs.\ ViT-B & $+0.029$ & [$-0.040$, $+0.097$] & 0.055 & 0.31 & Inconclusive \\
-ViT-B (web): DINOv3 vs.\ DINOv2 & $+0.051$ & [$-0.097$, $+0.198$] & 0.119 & 0.44 & Inconclusive \\
-\midrule
-Fine-tuned vs.\ ImageNet probe & $-0.012$ & [$-0.164$, $+0.139$] & 0.122 & 0.94 & Inconclusive \\
-Fine-tuned vs.\ DINOv3 ViT-B probe & $+0.031$ & [$-0.125$, $+0.187$] & 0.126 & 0.56 & Inconclusive \\
-ImageNet probe vs.\ texture & $+0.066$ & [$-0.063$, $+0.194$] & 0.104 & 0.25 & Inconclusive \\
-Texture vs.\ image-free & $+0.168$ & [$-0.081$, $+0.417$] & 0.201 & 0.13 & Inconclusive \\
-Satellite ViT-L probe vs.\ texture & $+0.167$ & [$+0.040$, $+0.294$] & 0.102 & 0.06 & Worthwhile gain \\
-\midrule
-\multicolumn{6}{@{}l}{\emph{Confound controls}} \\
-ViT-L: satellite vs.\ web, same statistics & $+0.119$ & [$-0.030$, $+0.268$] & 0.120 & 0.13 & Inconclusive \\
-ViT-L web: satellite vs.\ ImageNet statistics & $-0.002$ & [$-0.114$, $+0.110$] & 0.090 & 0.81 & Inconclusive \\
-ViT-B: single vs.\ half precision & $+0.004$ & [$-0.000$, $+0.009$] & 0.004 & 0.13 & Not worthwhile \\
-Web, single precision: ViT-L vs.\ ViT-B & $+0.025$ & [$-0.045$, $+0.094$] & 0.056 & 0.38 & Inconclusive \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -528,26 +453,6 @@ Image-free control (size and crowding) & 0.661 [0.584, 0.761] & 0.269 [0.129, 0.
 \end{tabular}
 \end{table*}
 
-\begin{table}[t]
-\centering
-\caption{Event-level comparisons with controls and the ImageNet baseline (5 events, 95\% t-interval; $p$: exact sign-flip test, smallest attainable 0.0625).}
-\label{tab:cmp2}
-\footnotesize
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lrcrrl@{}}
-\toprule
-Comparison & Gain & 95\% interval & SD & $p$ & Verdict \\
-\midrule
-DINOv3 vs.\ ImageNet (outline) & $-0.043$ & [$-0.246$, $+0.159$] & 0.163 & 0.56 & Inconclusive \\
-Outline vs.\ ring, DINOv3 & $+0.002$ & [$-0.051$, $+0.054$] & 0.042 & 1.00 & Inconclusive \\
-Outline vs.\ ring, ImageNet & $+0.030$ & [$-0.048$, $+0.109$] & 0.063 & 0.38 & Inconclusive \\
-DINOv3 vs.\ image-free & $+0.190$ & [$-0.102$, $+0.482$] & 0.235 & 0.13 & Inconclusive \\
-ImageNet vs.\ image-free & $+0.234$ & [$-0.094$, $+0.561$] & 0.264 & 0.13 & Inconclusive \\
-Dilated vs.\ outline, ImageNet & $+0.009$ & [$-0.018$, $+0.037$] & 0.022 & 0.44 & Inconclusive \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
 Three findings stand out. First, on these five events the newer self-supervised DINOv3 ViT-B (web) is not better than the supervised ImageNet ViT-B: the ImageNet ViT-B has a higher mean AUROC (0.663 against 0.620; difference $-0.043$, interval $-0.246$ to $+0.159$) and is ahead on three events (Hawaii by 0.21, La Palma by 0.15, Libya by 0.10), while DINOv3 is ahead in Beirut (0.18) and Congo (0.07). The encoder that leads changes with the event, so the first-planned comparison (DINOv3 ViT-B vs.\ ImageNet) is unlikely to be settled by a uniform gain.
 
 Second, for DINOv3 the difference between pooling the building and pooling only its surroundings is $+0.002$ (95\% interval $-0.051$ to $+0.054$): inconclusive, which with five events does not show that the two are equivalent. Pooled over the 10~m ring, which never touches a building token, DINOv3 comes close to outline pooling in every event but La Palma (mean 0.618 against 0.620), and in Congo the two are 0.853 and 0.849. For this encoder, Congo's high AUROC therefore cannot be attributed to the buildings' own appearance in SAR alone; the location of damaged buildings, inside the lava-affected area, fits it as well. Nearby damage is not necessarily a flaw: damage clusters, and a responder may reasonably use it, but then the score measures where damage is, not whether a given building is damaged. Its small buildings (Table~\ref{tab:tokens}) already suggested this. With ImageNet features the outline is ahead of the ring by 0.06--0.08 in Beirut, Congo and Libya, and behind it in Hawaii and La Palma, so the size of this effect depends on the encoder.
@@ -561,26 +466,6 @@ Geometry adds little to the encoders in the locked regime: an encoder's outline 
 \subsection{Ranking Is Not a Decision}
 \label{sec:res-threshold}
 AUROC measures ranking and ignores prevalence. A responder needs a decision: which buildings to visit, and how many are damaged. Table~\ref{tab:threshold} gives, at the probe's own threshold of 0.5 (natural here, because the probes use balanced class weights), the share of buildings predicted damaged against the true share, and the F1 score of the damaged class. Every encoder misses the true share by a factor of 1.8 or more in at least three of the five events. The satellite ViT-L, the best ranker, calls almost no building damaged in Beirut, Hawaii and Libya (F1 0.00--0.01) and 64\% in Congo, where 9\% are; the image-free control predicts 73\% in Beirut, where 3\% are. The scores shift as a whole from one disaster to the next, so a threshold learned on other events does not carry over, even when the ranking within the event is good. This is the calibration explanation of Section~\ref{sec:introduction} in its plainest form, and it is the problem that label-free recalibration was meant to solve. The follow-up plan's decision metrics on the locked events agree (post-lock exploratory): with an inspection budget of the 10\% highest-scored buildings, the share that is damaged averages 0.109 for the satellite ViT-L, 0.119 for the ImageNet ViT-B, 0.058 for DINOv3 ViT-B and 0.033 for the image-free control, against a mean prevalence of 0.052; it stays near prevalence on most events, Congo being the exception. Separating destroyed from intact buildings, leaving the damaged ones out, is easier on most events for the satellite ViT-L in the locked regime (Congo 0.896, Hawaii 0.802, Bata 0.731, La Palma 0.723, Noto 0.645, Libya 0.640, T\"urkiye 0.632), but Marshall is below chance at 0.320 (Section~\ref{sec:res-d3}).
-
-\begin{table*}[t]
-\centering
-\caption{Share of buildings predicted damaged at the probe threshold of 0.5 (F1 in brackets), against the true share. Outline pooling, native resolution, held-out development events.}
-\label{tab:threshold}
-\footnotesize
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-Setting & Beirut & Congo & Hawaii & La Palma & Libya \\
-\midrule
-True share & 0.031 & 0.091 & 0.711 & 0.188 & 0.350 \\
-\midrule
-DINOv3 ViT-B & 0.101 (0.121) & 0.181 (0.477) & 0.059 (0.109) & 0.365 (0.327) & 0.016 (0.012) \\
-DINOv3 ViT-L, web & 0.259 (0.120) & 0.106 (0.591) & 0.387 (0.519) & 0.209 (0.298) & 0.059 (0.073) \\
-DINOv3 ViT-L, satellite & 0.001 (0.000) & 0.641 (0.232) & 0.005 (0.012) & 0.113 (0.499) & 0.004 (0.002) \\
-ImageNet ViT-B & 0.324 (0.055) & 0.025 (0.236) & 0.187 (0.366) & 0.509 (0.432) & 0.169 (0.302) \\
-Image-free control & 0.733 (0.075) & 0.127 (0.088) & 0.717 (0.708) & 0.875 (0.322) & 0.346 (0.131) \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 \subsection{Offsets and Gate~1}
 \label{sec:res-gate1}
@@ -611,55 +496,9 @@ Marshall & 66 & 0.92 & 0.00 & 0.00 & -- & -- \\
 
 Table~\ref{tab:gate1} gives the result for DINOv3 ViT-B at native resolution. The measured offset was real, and the footprints were moved, in 4 to 70 tiles per event (68\% of Congo's tiles, 7--21\% elsewhere), by a median of 7.8~m in Congo and 15--21~m in the other events. Image-matched pooling changes AUROC by $-0.010$ to $+0.040$ (mean $+0.007$, interval $-0.018$ to $+0.033$) and is ahead of outline pooling in three of five events. All three conditions of Gate~1 fail: the mean gain is below $+0.02$, it wins in three events rather than four, and it is below the 95th percentile of the random-direction shifts ($+0.016$; their mean gains range from $-0.011$ to $+0.016$). In four events the gain lies inside the range of the ten random shifts of the same distance, and in Hawaii it is below it; La Palma's $+0.040$, the largest, is exceeded by four of them. It is also no better than dilated pooling ($+0.010$, $-0.021$ to $+0.041$) or the ring ($+0.009$, $-0.067$ to $+0.086$). Moving footprints to where the radar signal is measured does no better than moving them the same distance at random, so RQ2 is not tested. The follow-up plan repeated the random-shift control with 100 draws (post-lock exploratory). Image-matched pooling reproduced its gains (mean $+0.0072$); the 100 null mean gains had mean $-0.0002$, SD 0.0076 and 95th percentile 0.0136, and 18 of the 100 draws did as well or better. Gate~1 still fails on all three conditions, and the verdict and RQ2 are unchanged.
 
-\begin{table}[t]
-\centering
-\caption{Gate~1 (DINOv3 ViT-B, native). Moved: tiles with a real offset under the original three-tile null, out of all tiles. Median: shift of the moved tiles. Gain: AUROC of image-matched minus outline pooling, computed from unrounded AUROCs (so it can differ by 0.001 from the difference of the rounded values). Null: range of the gains of the ten random-direction shifts of the same distance.}
-\label{tab:gate1}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}lrrcrc@{}}
-\toprule
-Event & Moved & Median & AUROC & Gain & Null range \\
-\midrule
-Beirut & 8/111 & 21.3~m & 0.636 & $-0.010$ & $-0.043$ to $+0.009$ \\
-Congo & 63/92 & 7.8~m & 0.855 & $+0.006$ & $-0.016$ to $+0.010$ \\
-Hawaii & 4/56 & 16.2~m & 0.493 & $-0.010$ & $-0.004$ to $+0.032$ \\
-La Palma & 70/603 & 21.1~m & 0.643 & $+0.040$ & $-0.002$ to $+0.065$ \\
-Libya & 21/98 & 14.9~m & 0.509 & $+0.011$ & $-0.039$ to $+0.024$ \\
-\midrule
-Mean & & & 0.627 & $+0.007$ & 95th pct.\ $+0.016$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \subsection{Label-Free Recalibration}
 \label{sec:res-c3}
 Table~\ref{tab:c3} gives the recalibration results for both encoders, with outline pooling. Neither passes the gate. For DINOv3 the method abstains on all five events: at the probe's threshold the pooled source separates damaged from intact buildings only weakly ($\mathrm{tpr}-\mathrm{fpr}$ of 0.051 to 0.197), below the 0.2 the rule requires, and in three events EM and BBSE also disagree. For the ImageNet probe it abstains on three events; on the other two, Hawaii and Libya, it estimates a prevalence of almost zero against true values of 0.71 and 0.35. There both EM and BBSE collapse to the boundary, so they agree and the disagreement check does not fire. The training-average baseline is also far off in these events (relative errors 0.80 and 0.58).
-
-\begin{table}[t]
-\centering
-\caption{Label-free prevalence on the development events (outline pooling). $J$: source $\mathrm{tpr}-\mathrm{fpr}$ at threshold 0.5. An abstention reports no estimate.}
-\label{tab:c3}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}llrrrrrl@{}}
-\toprule
-Encoder & Event & True & Baseline & EM & BBSE & $J$ & Outcome \\
-\midrule
-DINOv3 & Beirut & 0.031 & 0.218 & 0.100 & 0.000 & 0.082 & abstain \\
-DINOv3 & Congo & 0.091 & 0.190 & 0.007 & 0.000 & 0.051 & abstain \\
-DINOv3 & Hawaii & 0.711 & 0.145 & 0.000 & 0.000 & 0.171 & abstain \\
-DINOv3 & La Palma & 0.188 & 0.159 & 0.000 & 1.000 & 0.080 & abstain \\
-DINOv3 & Libya & 0.350 & 0.145 & 0.000 & 0.000 & 0.197 & abstain \\
-\midrule
-ImageNet & Beirut & 0.031 & 0.218 & 1.000 & 0.330 & 0.212 & abstain \\
-ImageNet & Congo & 0.091 & 0.190 & 0.000 & 0.000 & 0.145 & abstain \\
-ImageNet & Hawaii & 0.711 & 0.145 & 0.000 & 0.000 & 0.232 & estimate 0.000 \\
-ImageNet & La Palma & 0.188 & 0.159 & 1.000 & 1.000 & 0.039 & abstain \\
-ImageNet & Libya & 0.350 & 0.145 & 0.000 & 0.000 & 0.246 & estimate 0.000 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 With probes this weak, label-free prevalence estimation is not usable: the source carries too little separation for either estimator, and EM is driven to the boundary in most events. The abstain rule refuses eight of ten cases, but it has a blind spot when both estimators fail in the same direction. Estimating a new event's damage rate without labels therefore needs a better-separating model first; the satellite ViT-L ranks better (higher AUROC), but its scores shift between events even more (Table~\ref{tab:threshold}), and the plan reports its recalibration on the confirmatory events as exploratory (Section~\ref{sec:res-locked}) rather than tuning the method after the gate.
 
@@ -752,6 +591,171 @@ Marshall & 0.98 / 0.32 \textbf{R} & 0.97 / 0.86 T & 0.96 / 0.74 U & 0.94 / 0.68 
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\section{Supplementary Tables}
+\label{app:tables}
+The tables below support Sections~\ref{sec:setup} and~\ref{sec:results}; each is referred to in the text.
+
+\begin{table}[!t]
+\centering
+\caption{Analyses of the follow-up plan, all post-lock exploratory.}
+\label{tab:analyses}
+\footnotesize
+\begin{tabular}{@{}lL{6.9cm}@{}}
+\toprule
+Id & What it tests \\
+\midrule
+A1 & Fold and provenance ledger: no held-out event in its training data, no shared tiles, refits within D1 \\
+A2 & Nested label-free recalibration (corrects E1), both regimes \\
+A3 & Decision metrics from saved scores (top-10\% precision, Brier score) and destroyed-only AUROC \\
+A4 & Locked RQ1 tables: leave-one-event-out, random effects, all 11 events \\
+A5 & Masked-building control with a placebo mask \\
+A6 & Locked features re-extracted; web DINOv3 ViT-L on the locked events \\
+A7 & Geometry plus encoder, both regimes \\
+A8 & Offsets against a 99-tile null; Gate~1 against $K=100$ shifts \\
+R1 & Clean reproduction of every development number from the plan's tag \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Share of kept buildings covering fewer than four ViT/16 tokens (\%). Geometry only; no labels are used.}
+\label{tab:tokens}
+\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Event & Role & Native & At 0.3~m \\
+\midrule
+Beirut & development & 41.9 & 13.3 \\
+Congo & development & 95.5 & 91.8 \\
+Hawaii & development & 32.4 & 24.5 \\
+La Palma & development & 69.8 & 69.8 \\
+Libya & development & 28.4 & 20.4 \\
+Marshall & secondary & 91.4 & 22.6 \\
+Bata & confirmatory & 84.0 & 30.7 \\
+Haiti & confirmatory & 88.8 & 53.9 \\
+Morocco & confirmatory & 33.2 & 32.1 \\
+Noto & confirmatory & 90.6 & 51.4 \\
+T\"urkiye & confirmatory & 26.0 & 22.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{Event-level comparisons of encoders and references (5 events, 95\% t-interval; SD: of the per-event gains; $p$: exact sign-flip test, smallest attainable 0.0625).}
+\label{tab:cmp3}
+\footnotesize
+\begin{tabular}{@{}lrcrrl@{}}
+\toprule
+Comparison & Gain & 95\% interval & SD & $p$ & Verdict \\
+\midrule
+Satellite ViT-L vs.\ ImageNet ViT-B (RQ1 pair) & $+0.102$ & [$-0.024$, $+0.227$] & 0.101 & 0.06 & Inconclusive \\
+DINOv3 ViT-L: satellite vs.\ web & $+0.117$ & [$-0.033$, $+0.266$] & 0.120 & 0.19 & Inconclusive \\
+DINOv3 (web): ViT-L vs.\ ViT-B & $+0.029$ & [$-0.040$, $+0.097$] & 0.055 & 0.31 & Inconclusive \\
+ViT-B (web): DINOv3 vs.\ DINOv2 & $+0.051$ & [$-0.097$, $+0.198$] & 0.119 & 0.44 & Inconclusive \\
+\midrule
+Fine-tuned vs.\ ImageNet probe & $-0.012$ & [$-0.164$, $+0.139$] & 0.122 & 0.94 & Inconclusive \\
+Fine-tuned vs.\ DINOv3 ViT-B probe & $+0.031$ & [$-0.125$, $+0.187$] & 0.126 & 0.56 & Inconclusive \\
+ImageNet probe vs.\ texture & $+0.066$ & [$-0.063$, $+0.194$] & 0.104 & 0.25 & Inconclusive \\
+Texture vs.\ image-free & $+0.168$ & [$-0.081$, $+0.417$] & 0.201 & 0.13 & Inconclusive \\
+Satellite ViT-L probe vs.\ texture & $+0.167$ & [$+0.040$, $+0.294$] & 0.102 & 0.06 & Worthwhile gain \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Confound controls}} \\
+ViT-L: satellite vs.\ web, same statistics & $+0.119$ & [$-0.030$, $+0.268$] & 0.120 & 0.13 & Inconclusive \\
+ViT-L web: satellite vs.\ ImageNet statistics & $-0.002$ & [$-0.114$, $+0.110$] & 0.090 & 0.81 & Inconclusive \\
+ViT-B: single vs.\ half precision & $+0.004$ & [$-0.000$, $+0.009$] & 0.004 & 0.13 & Not worthwhile \\
+Web, single precision: ViT-L vs.\ ViT-B & $+0.025$ & [$-0.045$, $+0.094$] & 0.056 & 0.38 & Inconclusive \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\centering
+\caption{Event-level comparisons with controls and the ImageNet baseline (5 events, 95\% t-interval; $p$: exact sign-flip test, smallest attainable 0.0625).}
+\label{tab:cmp2}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrcrrl@{}}
+\toprule
+Comparison & Gain & 95\% interval & SD & $p$ & Verdict \\
+\midrule
+DINOv3 vs.\ ImageNet (outline) & $-0.043$ & [$-0.246$, $+0.159$] & 0.163 & 0.56 & Inconclusive \\
+Outline vs.\ ring, DINOv3 & $+0.002$ & [$-0.051$, $+0.054$] & 0.042 & 1.00 & Inconclusive \\
+Outline vs.\ ring, ImageNet & $+0.030$ & [$-0.048$, $+0.109$] & 0.063 & 0.38 & Inconclusive \\
+DINOv3 vs.\ image-free & $+0.190$ & [$-0.102$, $+0.482$] & 0.235 & 0.13 & Inconclusive \\
+ImageNet vs.\ image-free & $+0.234$ & [$-0.094$, $+0.561$] & 0.264 & 0.13 & Inconclusive \\
+Dilated vs.\ outline, ImageNet & $+0.009$ & [$-0.018$, $+0.037$] & 0.022 & 0.44 & Inconclusive \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{Share of buildings predicted damaged at the probe threshold of 0.5 (F1 in brackets), against the true share. Outline pooling, native resolution, held-out development events.}
+\label{tab:threshold}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Setting & Beirut & Congo & Hawaii & La Palma & Libya \\
+\midrule
+True share & 0.031 & 0.091 & 0.711 & 0.188 & 0.350 \\
+\midrule
+DINOv3 ViT-B & 0.101 (0.121) & 0.181 (0.477) & 0.059 (0.109) & 0.365 (0.327) & 0.016 (0.012) \\
+DINOv3 ViT-L, web & 0.259 (0.120) & 0.106 (0.591) & 0.387 (0.519) & 0.209 (0.298) & 0.059 (0.073) \\
+DINOv3 ViT-L, satellite & 0.001 (0.000) & 0.641 (0.232) & 0.005 (0.012) & 0.113 (0.499) & 0.004 (0.002) \\
+ImageNet ViT-B & 0.324 (0.055) & 0.025 (0.236) & 0.187 (0.366) & 0.509 (0.432) & 0.169 (0.302) \\
+Image-free control & 0.733 (0.075) & 0.127 (0.088) & 0.717 (0.708) & 0.875 (0.322) & 0.346 (0.131) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\centering
+\caption{Gate~1 (DINOv3 ViT-B, native). Moved: tiles with a real offset under the original three-tile null, out of all tiles. Median: shift of the moved tiles. Gain: AUROC of image-matched minus outline pooling, computed from unrounded AUROCs (so it can differ by 0.001 from the difference of the rounded values). Null: range of the gains of the ten random-direction shifts of the same distance.}
+\label{tab:gate1}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrcrc@{}}
+\toprule
+Event & Moved & Median & AUROC & Gain & Null range \\
+\midrule
+Beirut & 8/111 & 21.3~m & 0.636 & $-0.010$ & $-0.043$ to $+0.009$ \\
+Congo & 63/92 & 7.8~m & 0.855 & $+0.006$ & $-0.016$ to $+0.010$ \\
+Hawaii & 4/56 & 16.2~m & 0.493 & $-0.010$ & $-0.004$ to $+0.032$ \\
+La Palma & 70/603 & 21.1~m & 0.643 & $+0.040$ & $-0.002$ to $+0.065$ \\
+Libya & 21/98 & 14.9~m & 0.509 & $+0.011$ & $-0.039$ to $+0.024$ \\
+\midrule
+Mean & & & 0.627 & $+0.007$ & 95th pct.\ $+0.016$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Label-free prevalence on the development events (outline pooling). $J$: source $\mathrm{tpr}-\mathrm{fpr}$ at threshold 0.5. An abstention reports no estimate.}
+\label{tab:c3}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+Encoder & Event & True & Baseline & EM & BBSE & $J$ & Outcome \\
+\midrule
+DINOv3 & Beirut & 0.031 & 0.218 & 0.100 & 0.000 & 0.082 & abstain \\
+DINOv3 & Congo & 0.091 & 0.190 & 0.007 & 0.000 & 0.051 & abstain \\
+DINOv3 & Hawaii & 0.711 & 0.145 & 0.000 & 0.000 & 0.171 & abstain \\
+DINOv3 & La Palma & 0.188 & 0.159 & 0.000 & 1.000 & 0.080 & abstain \\
+DINOv3 & Libya & 0.350 & 0.145 & 0.000 & 0.000 & 0.197 & abstain \\
+\midrule
+ImageNet & Beirut & 0.031 & 0.218 & 1.000 & 0.330 & 0.212 & abstain \\
+ImageNet & Congo & 0.091 & 0.190 & 0.000 & 0.000 & 0.145 & abstain \\
+ImageNet & Hawaii & 0.711 & 0.145 & 0.000 & 0.000 & 0.232 & estimate 0.000 \\
+ImageNet & La Palma & 0.188 & 0.159 & 1.000 & 1.000 & 0.039 & abstain \\
+ImageNet & Libya & 0.350 & 0.145 & 0.000 & 0.000 & 0.246 & estimate 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section*{Acknowledgment}
 This work uses the DINOv3 models and weights released by Meta (DINO Materials, DINOv3 License). An AI assistant (Claude, Anthropic) was used throughout the project: to help write and test the code, to draft and edit the text of every section, and to check references against their sources. It also ran the limited audit of 31 October 2026 in a browser session (Section~\ref{sec:setup}). Every use is recorded in \path{AI_USE_LOG.md} in the repository. The authors designed the study, ran all other experiments, checked every number against the experiment log and take full responsibility for the content. This research received no specific grant from any funding agency. The authors declare no competing interests. The study uses only public satellite images and building outlines and involves no human participants or personal data.
