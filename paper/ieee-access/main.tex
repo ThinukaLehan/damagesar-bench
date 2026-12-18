@@ -546,14 +546,10 @@ The analysis plan, frozen on 22 November 2026 before any confirmatory label was 
  To reproduce the paper, run \path{notebooks/reproduce/r01_reproduce_paper.ipynb} in a fresh Colab session with a T4 GPU (about 4.5 hours). It downloads BRIGHT and the instance labels from their original sources, rebuilds the building table, features, offsets, benchmark, controls, the five encoders, Gate~1, the texture reference and the confound controls, and compares every development-phase count, AUROC, offset and event-level comparison in the paper, except those of the fine-tuned reference, with \path{paper/expected_values.yaml}: counts exactly, AUROC within $\pm0.005$ because GPU features are not bit-exact between runs. The repository holds code only; the data are never redistributed. Steps and tolerances are in \path{docs/REPRODUCE.md}. The locked-test numbers come from the run folder of the locked notebook (\path{notebooks/locked/k01_locked_confirmatory_test.ipynb}), and \path{paper/tools/fill_locked.py} re-derives the RQ1 interval and verdict from it before they enter the paper (\path{paper/locked_results/}). The follow-up analyses run from notebooks in \path{notebooks/planv2/}, each refusing to start unless its commit contains the tag \texttt{prereg-v2}; their run folders, the fold ledger and \path{EXPERIMENT_LOG.md} give the source of every post-lock number.
 
 \appendices
-\section{Statistical Details}
-\label{app:stats}
-An exact sign-flip test of the mean gain is reported as supporting evidence only; with five events its smallest attainable two-sided $p$ is $2/32$. With five events, the minimum detectable mean gain at 80\% power is $1.68\,s_g$ at two-sided 5\% and $2.05\,s_g$ at the 2.5\% level used for each primary claim, solved with the noncentral $t$ distribution. Because power depends on $s_g$, a pilot rule fixed in advance how a primary comparison is reported, using the SD of its gains on the development events: at most 0.020, the decision-table verdict leads; above 0.020, the estimate and its interval lead, with the verdict alongside. For RQ1 the development-event gains have $s_g\approx0.10$, so its estimate and interval lead, and only a mean gain of about 0.21 AUROC would be detected reliably: an inconclusive verdict is a likely and reportable outcome.
-
-Because five events can confirm only a large gain, the plan adds two pre-registered results to RQ1, labeled supporting; neither changes the verdict. Within each confirmatory event, the paired AUROC difference of the two models on the same buildings is given with a 95\% tile-cluster bootstrap interval, and an event counts for a model when the whole interval lies on its side of zero; the paired DeLong test~\cite{delong1988comparing}, computed with the fast algorithm of~\cite{sun2014fast}, is a side check only, because it treats buildings as independent. Across events, the exact one-sided sign-flip $p$ in the pre-registered direction is reported ($1/32$ if the DINOv3 model is ahead in all five events). The statistics code is tested against hand-worked values, printed tables, scikit-learn and statsmodels.
-
-\section{Within-Event Diagnostic, All Rows}
-\label{app:d3}
+% Let appendix tables share pages instead of each taking a sparse float page.
+\setcounter{topnumber}{4}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{6}\setcounter{dbltopnumber}{3}
+\renewcommand{\topfraction}{0.95}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.6}\renewcommand{\dbltopfraction}{0.95}\renewcommand{\dblfloatpagefraction}{0.6}
 \begin{table*}[t]
 \centering
 \caption{Within-event diagnostic (D3a, post-hoc; Section~\ref{sec:res-d3}). Each cell: within-event AUROC / held-out AUROC (locked regime) and the reading: T transfers, U unclear, N no within-event signal, \textbf{R} reversed. --: fewer than 100 destroyed buildings. Within-event scores use the event's own labels.}
@@ -592,11 +588,21 @@ Marshall & 0.98 / 0.32 \textbf{R} & 0.97 / 0.86 T & 0.96 / 0.74 U & 0.94 / 0.68 
 \end{tabular}
 \end{table*}
 
+\section{Statistical Details}
+\label{app:stats}
+An exact sign-flip test of the mean gain is reported as supporting evidence only; with five events its smallest attainable two-sided $p$ is $2/32$. With five events, the minimum detectable mean gain at 80\% power is $1.68\,s_g$ at two-sided 5\% and $2.05\,s_g$ at the 2.5\% level used for each primary claim, solved with the noncentral $t$ distribution. Because power depends on $s_g$, a pilot rule fixed in advance how a primary comparison is reported, using the SD of its gains on the development events: at most 0.020, the decision-table verdict leads; above 0.020, the estimate and its interval lead, with the verdict alongside. For RQ1 the development-event gains have $s_g\approx0.10$, so its estimate and interval lead, and only a mean gain of about 0.21 AUROC would be detected reliably: an inconclusive verdict is a likely and reportable outcome.
+
+Because five events can confirm only a large gain, the plan adds two pre-registered results to RQ1, labeled supporting; neither changes the verdict. Within each confirmatory event, the paired AUROC difference of the two models on the same buildings is given with a 95\% tile-cluster bootstrap interval, and an event counts for a model when the whole interval lies on its side of zero; the paired DeLong test~\cite{delong1988comparing}, computed with the fast algorithm of~\cite{sun2014fast}, is a side check only, because it treats buildings as independent. Across events, the exact one-sided sign-flip $p$ in the pre-registered direction is reported ($1/32$ if the DINOv3 model is ahead in all five events). The statistics code is tested against hand-worked values, printed tables, scikit-learn and statsmodels.
+
+\section{Within-Event Diagnostic, All Rows}
+\label{app:d3}
+
+
 \section{Supplementary Tables}
 \label{app:tables}
 The tables below support Sections~\ref{sec:setup} and~\ref{sec:results}; each is referred to in the text.
 
-\begin{table}[!t]
+\begin{table}[!htb]
 \centering
 \caption{Analyses of the follow-up plan, all post-lock exploratory.}
 \label{tab:analyses}
@@ -618,7 +624,7 @@ R1 & Clean reproduction of every development number from the plan's tag \\
 \end{tabular}
 \end{table}
 
-\begin{table}[!t]
+\begin{table}[!htb]
 \centering
 \caption{Share of kept buildings covering fewer than four ViT/16 tokens (\%). Geometry only; no labels are used.}
 \label{tab:tokens}
@@ -671,7 +677,7 @@ Web, single precision: ViT-L vs.\ ViT-B & $+0.025$ & [$-0.045$, $+0.094$] & 0.05
 \end{tabular}
 \end{table*}
 
-\begin{table}[!t]
+\begin{table}[!htb]
 \centering
 \caption{Event-level comparisons with controls and the ImageNet baseline (5 events, 95\% t-interval; $p$: exact sign-flip test, smallest attainable 0.0625).}
 \label{tab:cmp2}
@@ -711,7 +717,7 @@ Image-free control & 0.733 (0.075) & 0.127 (0.088) & 0.717 (0.708) & 0.875 (0.32
 \end{tabular}
 \end{table*}
 
-\begin{table}[!t]
+\begin{table}[!htb]
 \centering
 \caption{Gate~1 (DINOv3 ViT-B, native). Moved: tiles with a real offset under the original three-tile null, out of all tiles. Median: shift of the moved tiles. Gain: AUROC of image-matched minus outline pooling, computed from unrounded AUROCs (so it can differ by 0.001 from the difference of the rounded values). Null: range of the gains of the ten random-direction shifts of the same distance.}
 \label{tab:gate1}
@@ -732,7 +738,7 @@ Mean & & & 0.627 & $+0.007$ & 95th pct.\ $+0.016$ \\
 \end{tabular}
 \end{table}
 
-\begin{table}[!t]
+\begin{table}[!htb]
 \centering
 \caption{Label-free prevalence on the development events (outline pooling). $J$: source $\mathrm{tpr}-\mathrm{fpr}$ at threshold 0.5. An abstention reports no estimate.}
 \label{tab:c3}
@@ -757,6 +763,8 @@ ImageNet & Libya & 0.350 & 0.145 & 0.000 & 0.000 & 0.246 & estimate 0.000 \\
 \end{tabular}
 \end{table}
 
+% Print every appendix table before the back matter, so none floats into the references or biographies.
+\clearpage
 \section*{Acknowledgment}
 This work uses the DINOv3 models and weights released by Meta (DINO Materials, DINOv3 License). An AI assistant (Claude, Anthropic) was used throughout the project: to help write and test the code, to draft and edit the text of every section, and to check references against their sources. It also ran the limited audit of 31 October 2026 in a browser session (Section~\ref{sec:setup}). Every use is recorded in \path{AI_USE_LOG.md} in the repository. The authors designed the study, ran all other experiments, checked every number against the experiment log and take full responsibility for the content. This research received no specific grant from any funding agency. The authors declare no competing interests. The study uses only public satellite images and building outlines and involves no human participants or personal data.
 
@@ -769,16 +777,16 @@ is currently pursuing the B.Sc.\ (Hons.) degree in software engineering at the I
 His final-year research project, DamageSAR-Bench, is an open, pre-registered benchmark for evaluating building-damage classification from synthetic aperture radar (SAR) imagery on unseen disasters. His research interests include remote sensing for disaster response, SAR image analysis, foundation models for Earth observation, and reproducible evaluation of machine-learning models.
 \end{IEEEbiography}
 
-\begin{IEEEbiography}[{\framebox[1in][c]{\rule{0pt}{1.25in}Photo}}]{Achala Aponso}
-is with the Informatics Institute of Technology (IIT), Colombo, Sri Lanka.
-\end{IEEEbiography}
-
 \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photos/edirisooriya.jpg}}]{Maninda Edirisooriya}
 received the B.Sc.\ Engineering (Hons.) degree in computer science and engineering in 2011 and the MBA degree in management of technology in 2019, both from the University of Moratuwa, Sri Lanka.
 
 He is currently a Senior Lecturer at the IIT School of Computing, Informatics Institute of Technology, Sri Lanka, where he teaches machine vision and applied artificial intelligence and supports undergraduate research projects. Previously, he held academic teaching appointments at the University of Moratuwa, covering machine learning, deep learning, big data analytics, and related disciplines. Before his academic career, he served in several software engineering and technical leadership roles at WSO2 (now Choreo Labs) from 2011 to 2023, most recently as an Associate Technical Lead. His industry contributions include the development of an AI-powered customer support chatbot, deep learning-based sentiment analysis of enterprise support tickets, and large-scale distributed software systems.
 
 His research interests include trustworthy and explainable artificial intelligence, machine learning, deep learning, generative and agentic AI systems, natural language processing, computer vision, and conversational agents. His recent research encompasses policy-controlled conversational AI, explainable machine learning, and graph-based learning approaches. Mr.\ Edirisooriya is an Associate Member of the Institution of Engineers, Sri Lanka (IESL), and a Corporate Life Member of the Radio Society of Sri Lanka (RSSL).
+\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\framebox[1in][c]{\rule{0pt}{1.25in}Photo}}]{Achala Aponso}
+is with the Informatics Institute of Technology (IIT), Colombo, Sri Lanka.
 \end{IEEEbiography}
 
 
