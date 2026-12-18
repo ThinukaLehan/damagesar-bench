@@ -1,3 +1,12 @@
+# JSTARS manuscript (superseded)
+
+**Superseded on 18 Dec 2026.** `main.tex` here is paper v10, written for IEEE JSTARS. The paper now targets IEEE
+Access and is written in `../ieee-access/main.tex`; do not edit the JSTARS file. `refs.bib`, `figures/` and
+`photos/` in this folder are still used by the IEEE Access manuscript, so the figure notes below still apply.
+The rest of this README is the v10 text, unchanged.
+
+---
+
 # IEEE JSTARS manuscript
 
 `main.tex` (with `refs.bib` and `figures/`) is the paper in the standard IEEE journal LaTeX template (`IEEEtran`,
