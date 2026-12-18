@@ -1,12 +1,9 @@
-# IEEE Access version (generated)
+# IEEE Access manuscript (main)
 
-`main.tex` here is **generated** from `../jstars/main.tex` by `make_access.py`: the text, tables, figures and
-references are the JSTARS manuscript's; only the front matter (IEEE Access template, author block, ABSTRACT /
-INDEX TERMS) and the biography block differ. Edit the JSTARS file, then run:
-
-```
-python paper/ieee-access/make_access.py
-```
+Since 18 Dec 2026 `main.tex` here is the **main manuscript** (paper v11, target venue IEEE Access) and is edited
+directly. It started as the output of `make_access.py` from the JSTARS file (paper v10); that script is retired and
+refuses to run, and `../jstars/main.tex` is superseded. Figures, photos and `refs.bib` are still read from
+`../jstars/`. Every number comes from `../CLAIMS_LEDGER.md`.
 
 ## Build
 
@@ -18,4 +15,3 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
 The references and figures are read from `../jstars/`. Author photos are framed placeholders until the photos exist.
-The target venue agreed with the supervisor is IEEE JSTARS; this version exists so the two templates can be compared.
