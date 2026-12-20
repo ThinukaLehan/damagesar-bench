@@ -32,7 +32,8 @@ Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan
 - [ ] Revise the manuscript (IEEE Access template, wording fixes, Plan v2 section, bios and photos) — **Claude**
 - [ ] Full paper to both supervisors (target 28 Dec 2026); submit to IEEE Access (target about 4 Jan 2027) — **You**
 - [x] IEEE Access template build, style pass, Datasets and Code section, tools-use statement, Dr. Aponso's bio and Curtin affiliation — **Claude** (19–20 Dec)
-- [ ] Maninda's IIT e-mail; Dr. Aponso's photo — **You** (asked 20 Dec; Curtin e-mail added 20 Dec)
+- [x] Maninda's IIT e-mail (maninda.e@iit.ac.lk, added 20 Dec)
+- [x] Dr. Aponso's photo: taken from his IEEE Access biography (paper 11575575), 212 × 277 px, as he asked (20 Dec)
 - [ ] Collaboration author for the APC (checklist item 5; e.g. Lakshika Chandradeva): decide with both supervisors. IEEE requires every author to meet its authorship definition, and only one corresponding author can be named at submission — **Sup** + **You**
 - [ ] Reference check: import `paper/jstars/refs.bib` into Zotero and run refassist (https://refassist.ieee.org/); send any flags to Claude — **You**
 - [ ] Final checks before submission: Paperpal preflight, IEEE PDF eXpress, plagiarism check, cover letter, graphical and video abstract, portal keywords (3–10), ORCID linked, high-resolution figures kept — **You** + **Claude**
