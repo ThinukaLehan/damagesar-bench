@@ -1,16 +1,21 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "DamageSAR-Bench: a reproducible, leakage-audited toolkit for building-level damage classification from SAR on unseen disasters"
+title: "DamageSAR-Bench: code release for the paper (v1.0.0)"
+abstract: "Toolkit, tests, configuration, notebooks and experiment log for DamageSAR-Bench, a pre-registered, building-level benchmark of frozen general-purpose vision encoders for SAR damage classification on unseen disasters (BRIGHT). The repository holds code only; no BRIGHT imagery or labels are redistributed."
 type: software
 authors:
-  - family-names: Lehan
-    given-names: Thinuka
-version: 0.1.0
-date-released: 2026-11-09
+  - family-names: Hewa Maddumage
+    given-names: Thinuka Lehan
+    affiliation: Informatics Institute of Technology (IIT), Colombo, Sri Lanka
+    orcid: "https://orcid.org/0009-0000-4379-1664"
+repository-code: "https://github.com/ThinukaLehan/damagesar-bench"
+version: 1.0.0
+date-released: 2026-12-20
 license: MIT
 keywords:
   - synthetic aperture radar
   - building damage
   - disaster response
   - benchmark
-  - domain generalisation
+  - pre-registration
+  - foundation models

@@ -1,0 +1,50 @@
+{
+  "title": "DamageSAR-Bench: code release for the paper (v1.0.0)",
+  "description": "Toolkit, tests, configuration, notebooks and experiment log for DamageSAR-Bench, a pre-registered, building-level benchmark of frozen general-purpose vision encoders for SAR damage classification on unseen disasters (BRIGHT). The repository holds code only; no BRIGHT imagery or labels are redistributed. Analysis plans: 10.5281/zenodo.24443763 (v1) and 10.5281/zenodo.25252309 (v2).",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Hewa Maddumage, Thinuka Lehan",
+      "affiliation": "Informatics Institute of Technology (IIT), Colombo, Sri Lanka",
+      "orcid": "0009-0000-4379-1664"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Edirisooriya, Maninda",
+      "affiliation": "Informatics Institute of Technology (IIT), Colombo, Sri Lanka",
+      "type": "Supervisor"
+    },
+    {
+      "name": "Aponso, Achala",
+      "affiliation": "Curtin University, Bentley, WA, Australia",
+      "type": "Supervisor"
+    }
+  ],
+  "keywords": [
+    "synthetic aperture radar",
+    "building damage",
+    "disaster response",
+    "benchmark",
+    "pre-registration",
+    "foundation models"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24443763",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-other"
+    },
+    {
+      "identifier": "10.5281/zenodo.25252309",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-other"
+    },
+    {
+      "identifier": "https://github.com/ThinukaLehan/damagesar-bench",
+      "relation": "isSupplementTo"
+    }
+  ]
+}
