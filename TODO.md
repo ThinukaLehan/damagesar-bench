@@ -26,7 +26,9 @@ Response plan (both reviews): spreadsheet "DamageSAR-Bench: response plan". Plan
 - [x] Find the 31 Oct audit notebook — **You** (17 Dec: it was run by the AI assistant in a browser, not in Colab, so there is no notebook; recorded as Plan v2 D2. The 3 Nov check notebook was found and added to `notebooks/history/`)
 - [x] Clean r01 rerun from the `prereg-v2` commit — **You** (17 Dec; 283 of 283 checks passed)
 - [x] GitHub release v1.0.0 → code DOI 10.5281/zenodo.25444370 (all versions: 10.5281/zenodo.25444369) — **You** + **Claude** (20 Dec)
-- [ ] Results deposit → data DOI (check each event's BRIGHT label licence) — **Claude** + **You**
+- [x] BRIGHT licence check (20 Dec): Maxar CC BY-NC 4.0, La Palma CC BY 4.0, Hawaii NOAA (none stated), SAR CC BY 4.0 — **Claude**
+- [x] Results record drafted on Zenodo, DOI reserved 10.5281/zenodo.25445732 (CC BY-NC 4.0) — **Claude** (20 Dec)
+- [ ] Run `notebooks/release/z01_results_archive.ipynb` in Colab, upload the zip to the Zenodo draft, publish — **You**
 - [ ] Revise the manuscript (IEEE Access template, wording fixes, Plan v2 section, bios and photos) — **Claude**
 - [ ] Full paper to both supervisors (target 28 Dec 2026); submit to IEEE Access (target about 4 Jan 2027) — **You**
 - [x] IEEE Access template build, style pass, Datasets and Code section, tools-use statement, Dr. Aponso's bio and Curtin affiliation — **Claude** (19–20 Dec)
