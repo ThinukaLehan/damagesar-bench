@@ -4,8 +4,8 @@ title: "DamageSAR-Bench: code release for the paper (v1.0.0)"
 abstract: "Toolkit, tests, configuration, notebooks and experiment log for DamageSAR-Bench, a pre-registered, building-level benchmark of frozen general-purpose vision encoders for SAR damage classification on unseen disasters (BRIGHT). The repository holds code only; no BRIGHT imagery or labels are redistributed."
 type: software
 authors:
-  - family-names: Hewa Maddumage
-    given-names: Thinuka Lehan
+  - family-names: Lehan
+    given-names: Thinuka
     affiliation: Informatics Institute of Technology (IIT), Colombo, Sri Lanka
     orcid: "https://orcid.org/0009-0000-4379-1664"
 repository-code: "https://github.com/ThinukaLehan/damagesar-bench"
