@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "damagesar-bench"
-version = "0.1.0"
+version = "1.0.0"
 description = "A reproducible, leakage-audited toolkit for building-level damage classification from SAR on unseen disasters"
 readme = "README.md"
 license = { text = "MIT" }
