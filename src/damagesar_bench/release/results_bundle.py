@@ -56,7 +56,7 @@ SKIP_PARTS = {"features", "feature_cache", "cache", "tiles", "figures_raw", "che
 # A building- or tile-level table is one with any of these columns.
 UNIT_COLS = {"instance_id", "tile_id", "building_id"}
 # Column names that carry a label at building or tile level.
-LABEL_RE = re.compile(r"(^y$|^y_|label|damag|destroy|^positive|^class$|^cls$|^target$|^truth|^true_)", re.I)
+LABEL_RE = re.compile(r"(^y$|^y_|label|damag|destroy|intact|^positive|^n_pos|^class$|^cls$|^target$|^truth|^true_|^px_)", re.I)
 # Columns that match LABEL_RE but hold no label.
 LABEL_OK = {"labels_locked"}
 

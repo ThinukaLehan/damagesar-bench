@@ -15,8 +15,16 @@ def _scores():
 
 def test_label_columns_found():
     cols = ["event", "tile_id", "damaged", "n_damaged", "destroyed", "y", "label", "labels_locked", "score",
-            "class", "auroc", "yaw"]
-    assert set(label_columns(cols)) == {"damaged", "n_damaged", "destroyed", "y", "label", "class"}
+            "class", "auroc", "yaw", "px_intact", "n_intact", "n_positive", "nodata_frac", "n_buildings"]
+    assert set(label_columns(cols)) == {"damaged", "n_damaged", "destroyed", "y", "label", "class", "px_intact",
+                                        "n_intact", "n_positive"}
+
+
+def test_tile_report_loses_pixel_counts():
+    df = pd.DataFrame({"tile_id": ["t1"], "event": ["beirut"], "px_intact": [100], "nodata_frac": [0.0],
+                       "ok": [True]})
+    out, dropped = strip_labels(df)
+    assert dropped == ["px_intact"] and list(out.columns) == ["tile_id", "event", "nodata_frac", "ok"]
 
 
 def test_strip_labels_building_level():
