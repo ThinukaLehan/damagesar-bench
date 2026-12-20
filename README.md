@@ -2,17 +2,27 @@
 
 A reproducible, leakage-audited toolkit for **building-level damage classification from SAR on unseen disasters**.
 
-Building footprints are given; the toolkit classifies each one as damaged or intact from post-event SAR, testing frozen image encoders on disasters they have never seen (leave-one-event-out on the [BRIGHT](https://github.com/ChenHongruixuan/BRIGHT) dataset). It adds image-free and neighbourhood (ring) controls at building level, and two candidate methods tested under gates fixed in advance: **image-matched footprint pooling** (C2), which moves outlines to where the SAR signal is measured, and **label-free recalibration** (C3), which estimates a new event's damage rate without labels. Neither method passed its gate on the development events; both are reported as negative results.
+Building footprints are given; the toolkit classifies each one as damaged or intact from post-event SAR, testing frozen general-purpose vision encoders on disasters they have never seen (leave-one-event-out on the [BRIGHT](https://github.com/ChenHongruixuan/BRIGHT) dataset). It adds image-free and neighbourhood (ring) controls at building level, and two candidate methods tested under gates fixed in advance: **image-matched footprint pooling** (C2), which moves outlines to where the SAR signal is measured, and **label-free recalibration** (C3), which estimates a new event's damage rate without labels. Neither method passed its gate; both are reported as negative results.
 
-Final-year project, 6SENG010C Software Engineering Final Project (2026–27), Thinuka Lehan. The paper based on it is by Thinuka Lehan, Achala Aponso and Maninda Edirisooriya (Informatics Institute of Technology).
+Final-year project, 6SENG010C Software Engineering Final Project (2026–27), Thinuka Lehan, Informatics Institute of Technology (IIT), Colombo. Supervised by Maninda Edirisooriya (IIT) and Achala Aponso (Curtin University).
 
-## Project state (15 Dec 2026)
+**Paper:** T. Lehan, M. Edirisooriya and A. Aponso, *DamageSAR-Bench: A Pre-Registered, Building-Level Benchmark of Frozen General-Purpose Vision Encoders for SAR Damage Classification on Unseen Disasters*, prepared for IEEE Access (sources in [`paper/ieee-access/`](paper/ieee-access/)).
 
-- **Analysis plan frozen on 22 Nov 2026** and deposited on Zenodo: [10.5281/zenodo.24443763](https://doi.org/10.5281/zenodo.24443763); git tag `prereg-freeze` (commit `92fba68`); freeze record in [`docs/FREEZE.md`](docs/FREEZE.md).
+## Archived records (Zenodo)
+
+| What | DOI |
+|---|---|
+| Code release v1.0.0 (this repository) | [10.5281/zenodo.25444370](https://doi.org/10.5281/zenodo.25444370) (all versions: [10.5281/zenodo.25444369](https://doi.org/10.5281/zenodo.25444369)) |
+| Results archive v1.0.0 (per-building scores, metrics, tables; no BRIGHT labels) | [10.5281/zenodo.25445732](https://doi.org/10.5281/zenodo.25445732) |
+| Analysis plan v1, frozen 22 Nov 2026 | [10.5281/zenodo.24443763](https://doi.org/10.5281/zenodo.24443763) |
+| Analysis plan v2 (registered amendment), 16 Dec 2026 | [10.5281/zenodo.25252309](https://doi.org/10.5281/zenodo.25252309) |
+
+## Project state (20 Dec 2026)
+
+- **Analysis plan frozen on 22 Nov 2026** and deposited on Zenodo; git tag `prereg-freeze` (commit `92fba68`); freeze record in [`docs/FREEZE.md`](docs/FREEZE.md).
 - **Development-phase experiments** (benchmark, controls, five encoders, Gate 1, recalibration, fine-tuned and texture references, confound controls) were run on the development events; every run and its result is recorded in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md).
-- **Locked confirmatory test (k01)** was run once at the frozen commit on 22 Nov 2026 (UTC). A first run stopped for lack of memory before any result was written; it was rerun unchanged on a High-RAM runtime. Result for RQ1 (satellite-pretrained DINOv3 ViT-L minus ImageNet ViT-B, five confirmatory events): −0.001 AUROC, 97.5% interval [−0.147, +0.145], **inconclusive**. Details: [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) and [`paper/locked_results/`](paper/locked_results/), checked against the frozen decision table by `paper/tools/fill_locked.py`.
-- **Plan v2 (drafted 15 Dec 2026, not yet approved or deposited):** [`docs/preregistration_v2.md`](docs/preregistration_v2.md) amends the frozen plan after two supervisor reviews. It fixes eight post-lock exploratory analyses before they are run and lists six errors found after the freeze. k01 and the RQ1 verdict do not change.
-- **Paper** sources (IEEE JSTARS and IEEE Access versions) are in [`paper/`](paper/).
+- **Locked confirmatory test (k01)** was run once at the frozen commit on 22–23 Nov 2026. A first run stopped for lack of memory before any result was written; it was rerun unchanged on a High-RAM runtime. RQ1 (satellite-pretrained DINOv3 ViT-L minus ImageNet ViT-B, five confirmatory events): −0.001 AUROC, 97.5% interval [−0.147, +0.145], **inconclusive**. Details: [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) and [`paper/locked_results/`](paper/locked_results/), checked against the frozen decision table by `paper/tools/fill_locked.py`.
+- **Plan v2** ([`docs/preregistration_v2.md`](docs/preregistration_v2.md)) was registered on 16 Dec 2026 as a new version of the same Zenodo deposit, git tag `prereg-v2`, before any of its analyses ran. It corrects six errors found after the freeze (E1–E6), records deviations D1–D3a, and fixes the post-lock exploratory analyses A1–A8 and the clean reproduction R1, all run on 16–18 Dec 2026 (notebooks in [`notebooks/planv2/`](notebooks/planv2/)). k01 and the RQ1 verdict do not change.
 
 > **Decision support only.** Not validated for operational rescue decisions.
 
@@ -26,9 +36,9 @@ Final-year project, 6SENG010C Software Engineering Final Project (2026–27), Th
 | `bench buildings` | Builds `buildings.parquet` from BRIGHT instance labels (footprints, ground area, no-data rule, labels where unlocked) | ✅ |
 | `bench extract` | Encodes tiles and pools building features (outline, dilated, 10 m ring); resumable per tile. Image-matched pooling (C2) needs per-tile shifts and runs from Python (`c2_offsets.py`, g01 notebook) | ✅ |
 | `bench run` | Probes, per-event metrics, comparisons with event-level verdicts; the image-free control runs as a features file | ✅ |
-| Python API / notebooks | Label-free recalibration (C3, `recal/`), locked analysis (`locked.py`), references (`baselines/`), masked-building control (`controls/masked.py`) | ✅ (masked control built, not yet run) |
+| Python API / notebooks | Label-free recalibration (C3, `recal/`, nested version in `planv2/`), locked analysis (`locked.py`), references (`baselines/`), masked-building control (`controls/masked.py`), Plan v2 analyses (`planv2/`), results archive (`release/`) | ✅ |
 | `bench report` | Markdown report from a run folder | ✅ Markdown · ⏳ HTML report and model card |
-| `bench new-event` | Damaged-building estimate for an unlabelled event, or "estimate unreliable" | ⏳ planned |
+| `bench new-event` | Damaged-building estimate for an unlabelled event | ⛔ not built: label-free recalibration (C3) did not pass its gate, also in its nested form, so the claim was withdrawn |
 
 ## Install
 
@@ -52,7 +62,7 @@ bench audit --out /content/drive/MyDrive/DamageSAR-Bench/01_data/derived
 
 ## Reproducing the paper
 
-The development-phase numbers of the paper (all except those of the fine-tuned reference, whose GPU training is not bit-exact) are listed in `paper/expected_values.yaml`; `notebooks/reproduce/r01_reproduce_paper.ipynb` rebuilds them from the public data in a fresh Colab session and prints PASS/FAIL for each. Its last complete run (22 Nov 2026) passed all 172 checks it then contained; the ViT-L encoders, texture reference, Gate 1 and confound controls were added to it afterwards, and a full rerun is still to be done. The locked-test numbers come from the k01 run folder and are checked by `paper/tools/fill_locked.py`. See [`docs/REPRODUCE.md`](docs/REPRODUCE.md).
+The development-phase numbers of the paper (all except those of the fine-tuned reference, whose GPU training is not bit-exact) are listed in `paper/expected_values.yaml`; `notebooks/reproduce/r01_reproduce_paper.ipynb` rebuilds them from the public data in a fresh Colab session and prints PASS/FAIL for each. Its clean rerun from the `prereg-v2` tag in a fresh session (17 Dec 2026, about 4.3 hours on a T4) passed all 283 checks, including the ViT-L encoders, texture reference, Gate 1 and confound controls. The locked-test numbers come from the k01 run folder and are checked by `paper/tools/fill_locked.py`; the Plan v2 numbers come from the run folders of `notebooks/planv2/`. The results archive on Zenodo holds all these run folders without BRIGHT's labels; `notebooks/release/z01_results_archive.ipynb` builds it, and its `join_labels.py` joins the scores to labels downloaded from BRIGHT. See [`docs/REPRODUCE.md`](docs/REPRODUCE.md).
 
 ## Pre-registration guard
 
@@ -72,6 +82,8 @@ src/damagesar_bench/
   baselines/        fine-tuned ViT-B and texture + random-forest references
   stats/            metrics, bootstrap, DeLong, sign-flip, t-interval, Hartung-Knapp (FR10)
   report/           (planned) HTML report + model card                            (FR11)
+  planv2/           Plan v2 analyses: fold ledger, nested C3, decision metrics, offsets null, within-event diagnostic
+  release/          results archive builder (label columns removed and checked)
   freeze.py         freeze check used by the locked test
   locked.py         the locked confirmatory analysis (k01), rehearsed in k00
   drive.py          Google Drive folder layout and per-run output folders
@@ -80,7 +92,9 @@ notebooks/checks/   data checks (c01–c07) and the locked-analysis rehearsal (k
 notebooks/pipeline/ experiment runners (p01–p06, g01, c301, b01, b02)
 notebooks/locked/   the locked confirmatory test (k01)
 notebooks/reproduce/ r01, rebuilds the paper's development-phase numbers
-paper/              paper sources (JSTARS, IEEE Access), expected values, locked results, tools
+notebooks/planv2/   Plan v2 analyses (A1–A8, D3, D3a) and the locked re-extraction (k02)
+notebooks/release/  z01, builds the results archive for Zenodo
+paper/              paper sources (IEEE Access, main; the earlier JSTARS version is kept for its history), claims ledger, expected values, locked results, tools
 docs/               pre-registration, freeze record, reproduction guide, ADRs, Google Drive layout
 ```
 
@@ -94,12 +108,12 @@ Every change is logged in [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md); AI assistanc
 
 ## AI assistance
 
-Parts of the code, tests, documentation and paper text were drafted with Claude (Anthropic), a generative-AI tool, and were reviewed, tested and verified by the author, who is responsible for all content. AI use was approved by the project supervisor. Every use, and how it was checked, is recorded in [`AI_USE_LOG.md`](AI_USE_LOG.md).
+Parts of the code, tests, documentation and paper text were drafted with Claude (Anthropic), a generative-AI tool, and were reviewed, tested and verified by the author, who is responsible for all content. AI use was approved by the project supervisors. Every use, and how it was checked, is recorded in [`AI_USE_LOG.md`](AI_USE_LOG.md).
 
 ## Citation
 
-If you use this toolkit, please cite it using [`CITATION.cff`](CITATION.cff).
+If you use this toolkit, please cite the code release (doi: [10.5281/zenodo.25444370](https://doi.org/10.5281/zenodo.25444370)); [`CITATION.cff`](CITATION.cff) gives the details.
 
 ## Data and licences
 
-BRIGHT SAR imagery is CC BY 4.0 (Capella, Umbra). BRIGHT optical imagery and labels are mostly CC BY-NC 4.0, for academic use only. **No BRIGHT data is stored in or redistributed from this repository.** Code: MIT.
+BRIGHT SAR imagery is CC BY 4.0 (Capella, Umbra). BRIGHT's labels follow the licence of each event's optical image: CC BY-NC 4.0 for the Maxar events, CC BY 4.0 for La Palma (IGN), and none stated for Hawaii (NOAA). **No BRIGHT data is stored in or redistributed from this repository.** Code: MIT. Results archive: CC BY-NC 4.0.
