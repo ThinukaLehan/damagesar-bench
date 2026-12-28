@@ -134,3 +134,11 @@ Türkiye). Random tiles are a simple model of a responder, who would choose area
 ## 6. Deviations from this addendum
 
 Any change after the `prereg-v2-addendum` tag is listed here with its date and reason.
+
+- **X1 (29 Dec 2026, before any A9-A11 run; clarification, no setting changed).** A9 takes the reference ceiling
+  from the D3a table, which has rows for the four encoders only (all 44 rows included; only their inclusion was
+  looked at, no value). The image-free control has no D3a row, so its ceiling is computed in the A9 stage-1 run
+  with the D3a code unchanged (balanced tile folds, 5 folds, at least 10 damaged and 10 intact buildings per test
+  fold, otherwise left out), before any A9 probe of a target event is fitted. A (feature set, event) without a
+  ceiling gets the reading "no ceiling". The timing run's probes (Libya) are used for timing only and are not A9
+  results.
