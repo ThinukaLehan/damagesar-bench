@@ -53,3 +53,31 @@ v2_doi: 10.5281/zenodo.25252309
 1. Plan v2 merged into main (PR #57) and deposited on Zenodo (DOI above), 16 Dec 2026.
 2. This record merged and the merge commit tagged prereg-v2.
 3. The Plan v2 code merged; the Plan v2 notebooks run only from commits that contain the tag.
+
+# Plan v2 addendum record (A9-A11)
+
+The Plan v2 addendum (`docs/preregistration_v2_addendum.md`) adds three post-lock exploratory analyses (A9 label
+budget, A10 texture reference on the locked events, A11 average precision). It does not change v1, Plan v2 or the
+locked test. The addendum notebooks refuse to run unless the fields below and the tag agree.
+
+addendum_date: 2026-12-28
+addendum_tag: prereg-v2-addendum
+addendum_doi: 10.5281/zenodo.25726156
+
+## Deposit
+
+- Zenodo record: https://zenodo.org/records/25726156 (version 2.1 of the same record as v1 and v2, CC BY 4.0,
+  published 28 Dec 2026 (UTC; 29 Dec, 00:02 in Sri Lanka); the concept DOI 10.5281/zenodo.24443762 covers all versions)
+- File: DamageSAR-Bench_preregistration_v2_addendum.pdf, 45,488 bytes, md5 4528d0bd49c7bfb14f2f216d6f793680
+  (built with pandoc from the addendum as merged in PR #88, commit 14af8fa)
+
+## Supervisor agreement
+
+- Dr. Achala Aponso and Maninda Edirisooriya approved the addendum by phone on 28 Dec 2026, after reading it.
+
+## Order of events
+
+1. Addendum merged into main (PR #88), 28 Dec 2026.
+2. Addendum deposited on Zenodo (DOI above), 28 Dec 2026. No A9-A11 analysis had been run.
+3. This record merged and the merge commit tagged prereg-v2-addendum.
+4. The addendum code merged; the addendum notebooks run only from commits that contain the tag.
