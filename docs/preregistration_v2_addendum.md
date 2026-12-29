@@ -142,3 +142,13 @@ Any change after the `prereg-v2-addendum` tag is listed here with its date and r
   fold, otherwise left out), before any A9 probe of a target event is fitted. A (feature set, event) without a
   ceiling gets the reading "no ceiling". The timing run's probes (Libya) are used for timing only and are not A9
   results.
+
+- **X2 (29 Dec 2026; memory only, no setting or result changed).** The first A9 stage-1 run (commit 7c43d58,
+  started 07:38 Colombo time) wrote the warm-start check (passed: warm and cold AUROC equal), the timing run
+  (projected 12.6 h for 20 draws, so 10 draws by the fixed rule; optional encoders not added) and the image-free
+  ceiling, and then the Colab kernel restarted at 07:45, out of memory, during the first source-only fit, before
+  any target-event row was saved. The code was changed so that each fit builds only its own float64 training
+  matrix from the stored float32 features (an exact cast, as before) and standardises it in place, and memory is
+  released between fits. On synthetic data the new code gives the same rows as commit 7c43d58 to the last digit.
+  Stage 1 is rerun from the new commit in the same run folder; the warm-start check is run again, and the saved
+  timing decision (10 draws) and image-free ceiling are reused. Stage 2 must run from the new commit.
