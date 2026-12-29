@@ -83,6 +83,16 @@ class LabelBudgetError(RuntimeError):
     pass
 
 
+def release() -> None:
+    """Free memory between large fits and hand it back to the system (glibc keeps freed blocks otherwise)."""
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
 def setting_name(s: tuple[str, str]) -> str:
     return f"{s[0]}/{s[1]}"
 
@@ -114,8 +124,10 @@ class Probe:
         return self.clf.predict_proba(self.scaler.transform(x))[:, 1]
 
 
-def fit_probe(x: np.ndarray, y: np.ndarray, seed: int = SEED, init: Probe | None = None) -> Probe:
-    """The v1 probe; with ``init`` the solver starts from that probe's coefficients (same optimum)."""
+def fit_probe(x: np.ndarray, y: np.ndarray, seed: int = SEED, init: Probe | None = None,
+              in_place: bool = False) -> Probe:
+    """The v1 probe; with ``init`` the solver starts from that probe's coefficients (same optimum). With
+    ``in_place`` the training matrix is standardised in place (memory only; the caller must not reuse it)."""
     from sklearn.exceptions import ConvergenceWarning
     from sklearn.linear_model import LogisticRegression
     from sklearn.preprocessing import StandardScaler
@@ -130,7 +142,7 @@ def fit_probe(x: np.ndarray, y: np.ndarray, seed: int = SEED, init: Probe | None
     converged = True
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", ConvergenceWarning)
-        clf.fit(scaler.transform(x), y)
+        clf.fit(scaler.transform(x, copy=not in_place), y)
         if any(issubclass(w.category, ConvergenceWarning) for w in caught):
             converged = False
     return Probe(scaler, clf, int(np.max(clf.n_iter_)), converged, time.time() - t0)
@@ -179,20 +191,52 @@ def _split(block: pd.DataFrame, target: str, events: EventsConfig, today: date |
     return fold, src, tgt
 
 
-def run_event(block: pd.DataFrame, setting: tuple[str, str], target: str, events: EventsConfig, *,
+@dataclass
+class Arrays:
+    """One feature set as a float64 matrix plus the columns A9 needs (built once; the table can be dropped)."""
+    x: np.ndarray
+    event: np.ndarray
+    tile: np.ndarray
+    y: np.ndarray
+    meta: pd.DataFrame
+
+
+def prepare(block: pd.DataFrame, events: EventsConfig, today: date | None = None) -> Arrays:
+    """Features kept as stored (float32); each fit builds its own float64 training matrix (exact cast)."""
+    feats = validate_building_features(block, events, today)
+    x = np.ascontiguousarray(block[feats].to_numpy(np.float32))
+    meta = block[["event", "tile_id", "role", "damaged"]].reset_index(drop=True)
+    return Arrays(x, meta["event"].astype(str).to_numpy(), meta["tile_id"].astype(str).to_numpy(),
+                  meta["damaged"].to_numpy(), meta)
+
+
+def run_event(block, setting: tuple[str, str], target: str, events: EventsConfig, *,
               budgets=BUDGETS, n_draws: int = N_DRAWS, today: date | None = None, seed: int = SEED,
               log=lambda s: None) -> tuple[pd.DataFrame, dict]:
-    """All draws of one (feature set, target event). Returns one row per (k, draw) and the S0 record."""
-    feats = validate_building_features(block, events, today)
-    fold, src, tgt = _split(block, target, events, today)
-    x_src = src[feats].to_numpy(float)
-    y_src = src["damaged"].astype(bool).to_numpy()
-    x_t = tgt[feats].to_numpy(float)
-    y_t = tgt["damaged"].astype(bool).to_numpy()
-    tile_t = tgt["tile_id"].astype(str).to_numpy()
+    """All draws of one (feature set, target event). ``block`` is a feature table or ``prepare``'s arrays.
+    Returns one row per (k, draw) and the S0 record."""
+    a = block if isinstance(block, Arrays) else prepare(block, events, today)
+    fold, _, _ = _split(a.meta, target, events, today)
+    is_src = np.isin(a.event, fold.train)
+    is_t = a.event == target
+    x_src = a.x[is_src]                       # float32 as stored
+    y_src = a.y[is_src].astype(bool)
+    x_t = a.x[is_t]
+    y_t = a.y[is_t].astype(bool)
+    tile_t = a.tile[is_t]
     tiles = target_tiles(tile_t)
-    s0 = fit_probe(x_src, y_src, seed)
-    s0_all = s0.score(x_t)
+
+    def train(lab=None) -> np.ndarray:        # source rows (+ labelled target rows) as one float64 matrix
+        n_lab = 0 if lab is None else int(lab.sum())
+        m = np.empty((len(x_src) + n_lab, x_src.shape[1]), np.float64)
+        m[:len(x_src)] = x_src
+        if n_lab:
+            m[len(x_src):] = x_t[lab]
+        return m
+
+    s0 = fit_probe(train(), y_src, seed, in_place=True)
+    release()
+    s0_all = s0.score(x_t.astype(np.float64))
     s0_rec = {"setting": setting_name(setting), "event": target, "role": fold.held_out_role,
               "train_events": "+".join(fold.train), "n_train": len(y_src), "n_target": len(y_t),
               "n_target_tiles": len(tiles), "s0_auroc_all": auroc(y_t, s0_all), "s0_iter": s0.n_iter,
@@ -213,17 +257,18 @@ def run_event(block: pd.DataFrame, setting: tuple[str, str], target: str, events
             for c in ("s0_auroc", "s1_auroc", "s2_auroc", "s0_ap", "s1_ap", "s2_ap", "prevalence"):
                 r[c] = np.nan
             if r["evaluable"]:
-                xt = x_t[test]
+                xt = x_t[test].astype(np.float64)
                 r["prevalence"] = float(yt.mean())
                 r["s0_auroc"], r["s0_ap"] = _metrics(yt, s0_all[test])
                 if yl.all() or not yl.any():
                     r["s1_status"] = "not fittable"
                 else:
-                    p1 = fit_probe(x_t[lab], yl, seed)
+                    p1 = fit_probe(x_t[lab].astype(np.float64), yl, seed)
                     r["s1_status"] = "ok" if p1.converged else "not converged"
                     if p1.converged:
                         r["s1_auroc"], r["s1_ap"] = _metrics(yt, p1.score(xt))
-                p2 = fit_probe(np.vstack([x_src, x_t[lab]]), np.r_[y_src, yl], seed, init=s0)
+                p2 = fit_probe(train(lab), np.r_[y_src, yl], seed, init=s0, in_place=True)
+                release()
                 r["s2_status"] = "ok" if p2.converged else "not converged"
                 r["s2_iter"], r["s2_seconds"] = p2.n_iter, round(p2.seconds, 2)
                 if p2.converged:
@@ -401,20 +446,33 @@ def timing_decision(seconds_s2: float, seconds_s0: float) -> dict:
 
 
 def run_timing(block: pd.DataFrame, events: EventsConfig, today: date | None = None, seed: int = SEED) -> dict:
-    """Timing run on ``TIMING_EVENT`` with one image feature set: S0 once, S2 at k = 1 and k = 16 (2 draws each).
-    Its probes are not reported as A9 results."""
-    feats = validate_building_features(block, events, today)
-    _, src, tgt = _split(block, TIMING_EVENT, events, today)
-    x_src, y_src = src[feats].to_numpy(float), src["damaged"].astype(bool).to_numpy()
-    x_t, y_t = tgt[feats].to_numpy(float), tgt["damaged"].astype(bool).to_numpy()
-    tile_t = tgt["tile_id"].astype(str).to_numpy()
+    """Timing run on ``TIMING_EVENT`` with one image feature set: S0 once, S2 at k = 1 and k = 16 (2 draws each),
+    with the same code path as the A9 fits. Its probes are not reported as A9 results."""
+    a = prepare(block, events, today)
+    del block
+    release()
+    fold, _, _ = _split(a.meta, TIMING_EVENT, events, today)
+    is_src, is_t = np.isin(a.event, fold.train), a.event == TIMING_EVENT
+    x_src, y_src = a.x[is_src], a.y[is_src].astype(bool)
+    x_t, y_t, tile_t = a.x[is_t], a.y[is_t].astype(bool), a.tile[is_t]
     tiles = target_tiles(tile_t)
-    s0 = fit_probe(x_src, y_src, seed)
+
+    def train(lab=None):
+        n_lab = 0 if lab is None else int(lab.sum())
+        m = np.empty((len(x_src) + n_lab, x_src.shape[1]), np.float64)
+        m[:len(x_src)] = x_src
+        if n_lab:
+            m[len(x_src):] = x_t[lab]
+        return m
+
+    s0 = fit_probe(train(), y_src, seed, in_place=True)
+    release()
     secs = []
     for k in (1, 16):
         for d in range(2):
             lab = np.isin(tile_t, draw_tiles(tiles, k, d))
-            secs.append(fit_probe(np.vstack([x_src, x_t[lab]]), np.r_[y_src, y_t[lab]], seed, init=s0).seconds)
+            secs.append(fit_probe(train(lab), np.r_[y_src, y_t[lab]], seed, init=s0, in_place=True).seconds)
+            release()
     return timing_decision(float(np.mean(secs)), s0.seconds)
 
 
@@ -430,6 +488,9 @@ def run_stage(feature_files: list[str | Path], events: EventsConfig, out_dir: st
     s0_recs = []
     for setting in settings:
         block = read_setting(feature_files, *setting)
+        arrays = prepare(block, events, today)
+        del block
+        release()
         for ev in targets:
             f = out / f"a9_rows_{setting[0].replace('@', '_')}_{setting[1]}_{ev}.csv"
             g = out / f"a9_s0_{setting[0].replace('@', '_')}_{setting[1]}_{ev}.json"
@@ -437,13 +498,13 @@ def run_stage(feature_files: list[str | Path], events: EventsConfig, out_dir: st
                 log(f"{setting_name(setting)} {ev}: done earlier, skipped")
                 s0_recs.append(json.loads(g.read_text(encoding="utf-8")))
                 continue
-            rows, s0 = run_event(block, setting, ev, events, budgets=budgets, n_draws=n_draws, today=today, log=log)
+            rows, s0 = run_event(arrays, setting, ev, events, budgets=budgets, n_draws=n_draws, today=today, log=log)
             rows.assign(status=POST_LOCK, stage=stage).to_csv(f, index=False)
             g.write_text(json.dumps({**s0, "status": POST_LOCK}, indent=1) + "\n", encoding="utf-8")
             s0_recs.append(s0)
-            gc.collect()
-        del block
-        gc.collect()
+            release()
+        del arrays
+        release()
     stage_log = {"stage": stage, "commit": commit, "targets": targets, "settings": [setting_name(s) for s in settings],
                  "n_draws": n_draws, "budgets": list(budgets), "complete": True, "status": POST_LOCK}
     (out / "a9_stage_log.json").write_text(json.dumps(stage_log, indent=1) + "\n", encoding="utf-8")
